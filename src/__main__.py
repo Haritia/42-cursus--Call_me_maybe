@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/01 15:17:06 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 14:19:23 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -20,6 +20,7 @@ from . import Loading, ParseError
 from pydantic import ValidationError
 import json
 import sys
+from pathlib import Path
 
 
 custom_theme = Theme(
@@ -83,28 +84,29 @@ def main() -> None:
 
     try:
         args = parse_arg()
-        path_prompt = args.input
-        path_func = args.functions_definition
-        path_output = args.output
+        path_prompt = Path(args.input)
+        path_func = Path(args.functions_definition)
+        path_output = Path(args.output)
+        path_output.parent.mkdir(parents=True, exist_ok=True)
+
         prompts = Loading.loads_prompt(path_prompt)
         funcs = Loading.loads_functions(path_func)
-    except FileNotFoundError:
-        raise ParseError("This file do not exist sorry.")
-    except PermissionError:
-        raise ParseError("No permission to touch that file.")
-    except (UnicodeDecodeError, json.JSONDecodeError) as e:
-        raise ParseError(f"{e}")
     except ValidationError as e:
         raise ParseError("During Validation", f"{e}")
+    except OSError as e:
+        raise ParseError("OS error detected", e)
     else:
         console.print(prompts)
         console.print(funcs)
         try:
             with open(path_output, 'w') as f:
-                for func in funcs:
-                    json.dump(func, f,  default=vars, indent=4)
+                json.dump(funcs, f, default=vars)
+                # for func in funcs:
+                #     json.dump(func.model_dump(exclude_none=True), f, indent=2)
         except PermissionError:
             console.print(f"Can't write in '{path_output}'. Permission denied")
+        except OSError as e:
+            raise ParseError("OS error detected", e)
 
 
 if __name__ == "__main__":

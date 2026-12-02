@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 09:51:04 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 14:17:48 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,10 +18,10 @@
 import json
 from rich.theme import Theme
 from rich.console import Console
-from pydantic import TypeAdapter
-from typing import Literal
+from pydantic import TypeAdapter, ValidationError
 from dataclasses import dataclass
 from . import Function_def, Prompt
+
 
 custom_theme = Theme(
     {
@@ -32,8 +32,6 @@ custom_theme = Theme(
 )
 
 console = Console(theme=custom_theme)
-
-Types = Literal["string", "number", "boolean", "list", "dict", "None"]
 
 
 @dataclass
@@ -62,17 +60,21 @@ class Loading:
     def loads_functions(path) -> list[Function_def]:
         """Load the function definition and assign an object."""
         funcs_list_adapter = TypeAdapter(list[Function_def])
-        funcs: list = []
+        funcs: list[Function_def] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
+            funcs = funcs_list_adapter.validate_python(data)
         except FileNotFoundError:
             raise ParseError(f"The function file '{path}' do not exist sorry.")
         except PermissionError:
-            raise ParseError("No permission to touch that file.")
+            raise ParseError(f"No permission to touch that file '{path}'.")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise ParseError("Decode", f"{e}")
-        funcs = funcs_list_adapter.validate_python(data)
+            raise ParseError(f"Format not accepted for '{path}'", f"{e}")
+        except ValidationError:
+            raise ParseError(f"Cannot validate '{path}'")
+        except OSError as e:
+            raise ParseError("OS Error detected", e)
         # if isinstance(data, list):
         #     for d in data:
         #         funcs.append(Function_def.model_validate(d))
@@ -84,17 +86,21 @@ class Loading:
     def loads_prompt(path) -> list[Prompt]:
         """Load the prompt configuration file needed."""
         prompts_list_adapter = TypeAdapter(list[Prompt])
-        prompts: list = []
+        prompts: list[Prompt] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
+            prompts = prompts_list_adapter.validate_python(data)
         except FileNotFoundError:
             raise ParseError(f"The prompt file '{path}' do not exist sorry.")
         except PermissionError:
-            raise ParseError("No permission to touch that file.")
+            raise ParseError(f"No permission to touch that file '{path}'.")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise ParseError("Decode", f"{e}")
-        prompts = prompts_list_adapter.validate_python(data)
+            raise ParseError(f"Format not accepted for '{path}'", f"{e}")
+        except ValidationError:
+            raise ParseError(f"Cannot validate '{path}'")
+        except OSError as e:
+            raise ParseError("OS Error detected", e)
         # if isinstance(data, list):
         #     for d in data:
         #         prompts.append(Prompt.model_validate(d))

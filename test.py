@@ -62,6 +62,29 @@ print(user_list_adapter)
 print(users, type(users))
 print(users_json, type(users_json))
 print(json_bytes, type(json_bytes))
+print("=======================================================================")
+
+from pathlib import Path
+
+file_path = Path("Tester/test.txt")
+file_path.parent.mkdir(parents=True, exist_ok=True)
+
+with file_path.open("w", encoding="utf-8") as f:
+    f.write("New log entry\n")
 
 
+# =========================================================================
+
+def verifier_syntaxe_json(chemin_fichier: str) -> bool:
+  try:
+    with open(chemin_fichier, "r", encoding="utf-8") as fichier:
+      json.load(fichier)
+    return True
+  except json.JSONDecodeError as err:
+    print(
+        f"JSON invalide (ligne {err.lineno}, colonne {err.colno}) : {err.msg}"
+    )
+    return False
+
+verifier_syntaxe_json("data/output/function_calls.json")
 

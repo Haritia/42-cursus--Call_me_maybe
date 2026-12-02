@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 09:52:12 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 10:51:02 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,9 +15,11 @@
 """Regrouping blueprints object models."""
 
 
-from typing import Any
+from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
-from . import Types
+
+
+Types = Literal["string", "number", "boolean", "list", "dict", "None"]
 
 
 class Arguments(BaseModel):
