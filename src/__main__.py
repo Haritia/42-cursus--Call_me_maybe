@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/11/28 08:26:04 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/01 15:17:06 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -96,15 +96,13 @@ def main() -> None:
         raise ParseError(f"{e}")
     except ValidationError as e:
         raise ParseError("During Validation", f"{e}")
-    except ParseError as e:
-        console.print(e.ferror)
-        sys.exit(1)
     else:
         console.print(prompts)
         console.print(funcs)
         try:
             with open(path_output, 'w') as f:
-                json.dump(funcs, f)  # on ecrit dans output quand les resultat json du prompt est trouver
+                for func in funcs:
+                    json.dump(func, f,  default=vars, indent=4)
         except PermissionError:
             console.print(f"Can't write in '{path_output}'. Permission denied")
 
@@ -149,4 +147,6 @@ if __name__ == "__main__":
                       padding=(1, 2))
         )
         console.print(bloc)
-
+    except ParseError as e:
+        console.print(e.ferror)
+        sys.exit(1)
