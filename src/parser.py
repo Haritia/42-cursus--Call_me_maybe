@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 14:17:48 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 16:00:57 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -71,8 +71,8 @@ class Loading:
             raise ParseError(f"No permission to touch that file '{path}'.")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
-        except ValidationError:
-            raise ParseError(f"Cannot validate '{path}'")
+        except ValidationError as e:
+            raise ParseError(f"Cannot validate '{path}'", f"{e.errors()}")
         except OSError as e:
             raise ParseError("OS Error detected", e)
         # if isinstance(data, list):

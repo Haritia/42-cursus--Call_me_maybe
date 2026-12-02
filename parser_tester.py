@@ -112,6 +112,10 @@ class Case:
     out: str = "fresh"  # fresh | dir | under_file | existing
     needs_output: bool = False
     check_output: bool = False
+    clue: str = ""  # regex: the message must say where / what is wrong
+    shown: str = ""  # text that must appear unchanged in the message
+    subdir: str = ""  # input files live in this sub-folder of the temp dir
+    no_leftover: bool = False  # a failure must not leave the output folder
 
 
 G_FUNC = "Fichier des fonctions"
@@ -136,6 +140,11 @@ DIR_INSTEAD = (
 NAME_FILE = (
     "Mets le chemin du fichier fautif dans le message : avec deux "
     "fichiers, l'utilisateur doit savoir lequel est en cause."
+)
+WHERE = (
+    "Un bon message répond à 3 questions : quel fichier, OÙ dedans "
+    "(numéro d'élément, nom du champ) et QUOI. Avec une ValidationError, "
+    "e.errors() donne 'loc' (où) et 'msg' (quoi)."
 )
 BRACKETS = (
     "Les crochets de la donnée sont lus comme du formatage par rich. "
@@ -237,6 +246,28 @@ def build_cases() -> list[Case]:
              hint="Les données valides ne doivent jamais faire planter."),
         Case("F27", G_FUNC, "1000 fonctions (lenteur ?)", "ok",
              functions=HUGE_FUNCTIONS),
+        Case("F28", G_FUNC, "Type inconnu : le message dit-il OÙ ?",
+             "error",
+             functions=funcs_with(
+                 parameters={"zz_param_qq": {"type": "banana"}}),
+             culprit=f_ok, clue="zz_param_qq", hint=WHERE),
+        Case("F29", G_FUNC, "Clé `value` inattendue (liste) dans un "
+             "paramètre", "either",
+             functions=funcs_with(parameters={
+                 "a": {"type": "number", "value": [1]}}),
+             note="Accepter ou refuser, au choix. Mais une conversion "
+                  "float([1]) lève TypeError, pas ValidationError."),
+        Case("F30", G_FUNC, "JSON hyper-imbriqué (100 000 niveaux)",
+             "error", functions="[" * 100_000 + "]" * 100_000,
+             culprit=f_ok,
+             hint="json.load lève RecursionError (une RuntimeError) : "
+                  "ce n'est ni JSONDecodeError ni OSError."),
+        Case("F31", G_FUNC, "Chemin avec [bold] : affiché tel quel ?",
+             "error", functions=Marker.ABSENT, subdir="dir[bold]x",
+             culprit=f_ok, shown="dir[bold]x", hint=BRACKETS),
+        Case("F32", G_FUNC, "Chemin avec [/x] : plante-t-il ?", "error",
+             functions=Marker.ABSENT, subdir="dir[/x]y", culprit=f_ok,
+             shown="dir[/x]y", hint=BRACKETS),
         # ---- prompts file --------------------------------------------
         Case("P01", G_PROMPT, "Fichier valide (4 prompts)", "ok"),
         Case("P02", G_PROMPT, "Fichier absent", "error",
@@ -284,6 +315,10 @@ def build_cases() -> list[Case]:
         Case("P19", G_PROMPT, "Valeur invalide qui contient [/x]",
              "error", prompts='[{"prompt": ["[/x]"]}]', culprit=p_ok,
              hint=BRACKETS),
+        Case("P20", G_PROMPT, "Le 3e prompt est invalide : le message "
+             "dit-il OÙ ?", "error",
+             prompts='[{"prompt": "a"}, {"prompt": "b"}, {"prompt": 42}]',
+             culprit=p_ok, clue=r"\b(2|3)\b|third|3rd|troisi", hint=WHERE),
         # ---- combinations --------------------------------------------
         Case("X01", G_MIX, "Fichiers inversés (--input et --functions)",
              "error", functions=VALID_PROMPTS, prompts=VALID_FUNCTIONS,
@@ -320,6 +355,11 @@ def build_cases() -> list[Case]:
              "error", out="under_file", culprit="output",
              needs_output=True,
              hint="NotADirectoryError est aussi une OSError."),
+        Case("S05", G_OUT, "Entrée invalide : pas de dossier de sortie "
+             "laissé derrière", "error", functions="{", culprit="functions",
+             needs_output=True, no_leftover=True,
+             hint="Lis et valide les entrées AVANT de créer le dossier "
+                  "de sortie : un échec ne doit rien laisser derrière."),
     ]
 
 
@@ -384,7 +424,9 @@ def run_case(case: Case, cmd: list[str], cwd: Path,
     """Build the files, run the program, return what happened."""
     with tempfile.TemporaryDirectory(prefix="parser_tester_") as tmp:
         root = Path(tmp)
-        funcs, prompts = root / FUNCTIONS_NAME, root / PROMPTS_NAME
+        base = root / case.subdir
+        base.mkdir(parents=True, exist_ok=True)
+        funcs, prompts = base / FUNCTIONS_NAME, base / PROMPTS_NAME
         write_content(funcs, case.functions)
         write_content(prompts, case.prompts)
         out_path = prepare_output(case, root)
@@ -406,6 +448,8 @@ def run_case(case: Case, cmd: list[str], cwd: Path,
         run = Run(code, text, seconds, timed_out, out_path)
         if case.check_output:
             run = check_output_file(case, run)
+        if case.no_leftover and out_path.parent.exists():
+            run.output += "\n@@LEFTOVER@@"
         run.output = _with_paths(run.output, root)
         return run
 
@@ -443,11 +487,11 @@ def squash(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
-def first_lines(text: str, count: int = 2, width: int = 110) -> str:
-    """Short excerpt of a message for display."""
+def tail_lines(text: str, count: int = 3, width: int = 110) -> str:
+    """Short excerpt of a message: its last lines (banners come first)."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    excerpt = " | ".join(lines[:count])
-    return excerpt if len(excerpt) <= width else excerpt[:width - 3] + "..."
+    excerpt = " | ".join(lines[-count:])
+    return excerpt if len(excerpt) <= width else "..." + excerpt[-(width - 3):]
 
 
 def traceback_summary(text: str) -> str:
@@ -465,13 +509,45 @@ def names_culprit(case: Case, text: str) -> bool:
     return any(squash(n) in flat for n in names.get(case.culprit or "", []))
 
 
+def hints_where(case: Case, text: str) -> bool:
+    """Does the message say where / what is wrong (field, item number)?"""
+    if not case.clue:
+        return True
+    plain = text
+    for name in (FUNCTIONS_NAME, PROMPTS_NAME, OUTPUT_NAME):
+        plain = plain.replace(name, "")
+    return re.search(case.clue, plain, re.IGNORECASE) is not None
+
+
+def judge_clean_error(case: Case, text: str) -> Verdict:
+    """The program refused an invalid input without crashing: how well?"""
+    excerpt = tail_lines(text)
+    if case.shown and squash(case.shown) not in squash(text):
+        return Verdict("FAIL", "garbled",
+                       f"le texte affiché est déformé : « {case.shown} » "
+                       "n'apparaît pas tel quel", excerpt)
+    if case.culprit and not names_culprit(case, text):
+        return Verdict("WARN", "unclear",
+                       "erreur propre, mais le message ne nomme pas le "
+                       "fichier en cause", excerpt)
+    if not hints_where(case, text):
+        return Verdict("WARN", "where",
+                       "erreur propre, mais le message ne dit pas OÙ est "
+                       "le problème (champ ou numéro d'élément)", excerpt)
+    if "@@LEFTOVER@@" in text:
+        return Verdict("WARN", "leftover",
+                       "erreur propre, mais le dossier de sortie a été "
+                       "créé avant l'échec", excerpt)
+    return Verdict("PASS", "", "refusé proprement", excerpt)
+
+
 def judge(case: Case, run: Run) -> Verdict:
     """Compare what happened with what a robust program should do."""
     text = run.output
     if run.timed_out:
         return Verdict("FAIL", "timeout",
                        f"le programme ne se termine pas ({run.seconds:.0f} "
-                       "s écoulées)", first_lines(text))
+                       "s écoulées)", tail_lines(text))
     if "Traceback (most recent call last)" in text:
         return Verdict("FAIL", "crash",
                        "le programme plante avec une trace Python",
@@ -486,29 +562,24 @@ def judge(case: Case, run: Run) -> Verdict:
             return Verdict("PASS", "", "accepté")
         return Verdict("FAIL", "rejected",
                        "une entrée valide est refusée (code "
-                       f"{run.returncode})", first_lines(text))
+                       f"{run.returncode})", tail_lines(text))
     if case.expect == "error":
         if ok:
             return Verdict("FAIL", "accepted",
                            "entrée invalide acceptée (code 0, aucune "
-                           "erreur)", first_lines(text))
+                           "erreur)", tail_lines(text))
         if not text.strip():
             return Verdict("FAIL", "silent",
                            f"échec (code {run.returncode}) sans aucun "
                            "message : l'utilisateur ne sait pas pourquoi")
-        if case.culprit and not names_culprit(case, text):
-            return Verdict("WARN", "unclear",
-                           "erreur propre, mais le message ne nomme pas le "
-                           "fichier en cause", first_lines(text))
-        return Verdict("PASS", "", "refusé proprement",
-                       first_lines(text))
+        return judge_clean_error(case, text)
     # "either": any clean behaviour is fine
     if ok:
         return Verdict("PASS", "", "accepté")
     if not text.strip():
         return Verdict("FAIL", "silent",
                        f"échec (code {run.returncode}) sans aucun message")
-    return Verdict("PASS", "", "refusé proprement", first_lines(text))
+    return Verdict("PASS", "", "refusé proprement", tail_lines(text))
 
 
 # --------------------------------------------------------------------------
@@ -534,8 +605,17 @@ KIND_INFO = {
                  "Une règle est trop stricte ou boguée."),
     "output": ("Sortie absente ou invalide",
                "Le fichier résultat n'est pas créé ou pas du JSON."),
-    "unclear": ("Messages peu clairs",
+    "garbled": ("Texte affiché déformé",
+                "Des données sont prises pour des balises de mise en "
+                "forme : le message montre autre chose que la réalité."),
+    "unclear": ("Messages sans nom de fichier",
                 "Le message n'indique pas quel fichier est en cause."),
+    "where": ("Messages sans « où »",
+              "Le fichier est nommé, mais pas l'endroit fautif dedans "
+              "(champ, numéro d'élément)."),
+    "leftover": ("Effets de bord après un échec",
+                 "Le programme a modifié le disque avant de savoir que "
+                 "les entrées étaient valides."),
 }
 KIND_ORDER = list(KIND_INFO)
 
