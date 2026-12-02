@@ -38,6 +38,6 @@ installation, and/or execution.
 Provide clear examples of running your program
 
 # Resources
-section listing classic references related to the topic (documentation, articles, tutorials, etc.), as well as a description of how AI was used specifying for which tasks and which parts of the project.
+[]()
 
 ## Use of AI

@@ -32,7 +32,7 @@ def first_json():
 
 def second_json():
     try:
-        with open("example.json", 'r', encoding="utf-8") as f:
+        with open(Path(__file__).parent / "example.json", 'r', encoding="utf-8") as f:
             data = json.load(f)
     except FileNotFoundError:   # fichier absent
         print("Error 404: Sorry, the file not found.")

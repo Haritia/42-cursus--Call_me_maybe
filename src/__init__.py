@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/28 07:42:53 by haranivo            #+#    #+#            #
-#   Updated: 2026/11/28 07:47:16 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 09:52:06 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,13 +15,15 @@
 """Package formatter for parsing and config collecter."""
 
 
-from .parser import Loading, Prompt, Function_def, Arguments, ParseError
+from .model import Prompt, Function_def, Arguments
+from .parser import Loading, ParseError, Types
 
 
 __all__ = [
-    "Loading",
     "Prompt",
     "Function_def",
     "Arguments",
-    "ParseError"
+    "Loading",
+    "ParseError",
+    "Types"
 ]
