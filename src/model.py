@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/11/20 08:00:03 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 09:52:12 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,11 +15,39 @@
 """Regrouping blueprints object models."""
 
 
-from dataclasses import dataclass
-from pydantic import BaseModel, Field, model_validator
+from typing import Any
+from pydantic import BaseModel, ConfigDict
+from . import Types
+
+
+class Arguments(BaseModel):
+    """Arguments model."""
+
+    model_config = ConfigDict(extra='forbid', strict=True)
+    type: Types
+    value: Any = None
+
+    def model_post_init(self, __context):
+        """Type casting value if exist."""
+        match self.type:
+            case "string" if self.value is not None:
+                self.value = str(self.value)
+            case "number" if self.value is not None:
+                self.value = float(self.value)
+
+
+class Function_def(BaseModel):
+    """Function definition model."""
+
+    model_config = ConfigDict(extra='forbid', strict=True)
+    name: str
+    description: str
+    parameters: dict[str, Arguments]
+    returns: Arguments | None
 
 
 class Prompt(BaseModel):
-    """Verify, validate and create prompt object."""
+    """Prompt model."""
 
-    prompt: dict = Field(default_factory=dict)
+    model_config = ConfigDict(extra='forbid', strict=True)
+    prompt: str

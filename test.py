@@ -32,14 +32,36 @@ import json
 data = {"name": "Alice", "active": True}
 
 # Write Python object directly to a file
-with open("data/outout/tia.txt", "w") as f:
-    json.dump(data, f, indent=8)
-
+try:
+    with open("data/outout/tia.txt", "w") as f:
+        json.dump(data, f, indent=8)
+    with open("data/outout/tia.txt", "r") as f:
+        loaded_data = json.load(f)
+    print(loaded_data["name"])
+except Exception as e:
+    print(f"Error: {e}")
 # Read JSON file directly into a Python dictionary
-with open("data/outout/tia.txt", "r") as f:
-    loaded_data = json.load(f)
 
-print(loaded_data["name"])
+print("==============================================================================")
+
+
+from typing import TypedDict
+from pydantic import TypeAdapter, ValidationError
+
+class User(TypedDict):
+    name: str
+    id: int
+
+# Create and reuse the adapter
+user_list_adapter = TypeAdapter(list[User])
+users = user_list_adapter.validate_python([{"name": "Fred", "id": "3"}, {"name": "Fred", "id": "3"}, {"name": "Fred", "id": "3"}])  # Coerces '3' -> 3
+users_json = user_list_adapter.validate_json('[{"name": "Alice", "id": 42}, {"name": "Alice", "id": 42}, {"name": "Alice", "id": 42}]')
+json_bytes = user_list_adapter.dump_json(users)
+
+print(user_list_adapter)
+print(users, type(users))
+print(users_json, type(users_json))
+print(json_bytes, type(json_bytes))
 
 
 

@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/01 13:35:12 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/02 09:51:04 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,11 +18,10 @@
 import json
 from rich.theme import Theme
 from rich.console import Console
-from pydantic import BaseModel, ConfigDict, ValidationError
-from collections.abc import Iterable
-from typing import Any, Literal
+from pydantic import TypeAdapter
+from typing import Literal
 from dataclasses import dataclass
-
+from . import Function_def, Prompt
 
 custom_theme = Theme(
     {
@@ -35,39 +34,6 @@ custom_theme = Theme(
 console = Console(theme=custom_theme)
 
 Types = Literal["string", "number", "boolean", "list", "dict", "None"]
-
-
-class Arguments(BaseModel):
-    """Arguments model."""
-
-    model_config = ConfigDict(extra='forbid', strict=True)
-    type: Types
-    value: Any = None
-
-    def model_post_init(self, __context):
-        """Type casting value if exist."""
-        match self.type:
-            case "string" if self.value is not None:
-                self.value = str(self.value)
-            case "number" if self.value is not None:
-                self.value = float(self.value)
-
-
-class Function_def(BaseModel):
-    """Function definition model."""
-
-    model_config = ConfigDict(extra='forbid', strict=True)
-    name: str
-    description: str
-    parameters: dict[str, Arguments]
-    returns: Arguments | None
-
-
-class Prompt(BaseModel):
-    """Prompt model."""
-
-    model_config = ConfigDict(extra='forbid', strict=True)
-    prompt: str
 
 
 @dataclass
@@ -95,6 +61,7 @@ class Loading:
     @staticmethod
     def loads_functions(path) -> list[Function_def]:
         """Load the function definition and assign an object."""
+        funcs_list_adapter = TypeAdapter(list[Function_def])
         funcs: list = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -105,16 +72,18 @@ class Loading:
             raise ParseError("No permission to touch that file.")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise ParseError("Decode", f"{e}")
-        if isinstance(data, Iterable):
-            for d in data:
-                funcs.append(Function_def.model_validate(d))
-        else:
-            funcs.append(Function_def.model_validate(d))
+        funcs = funcs_list_adapter.validate_python(data)
+        # if isinstance(data, list):
+        #     for d in data:
+        #         funcs.append(Function_def.model_validate(d))
+        # else:
+        #     funcs.append(Function_def.model_validate(data))
         return funcs
 
     @staticmethod
     def loads_prompt(path) -> list[Prompt]:
         """Load the prompt configuration file needed."""
+        prompts_list_adapter = TypeAdapter(list[Prompt])
         prompts: list = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -125,9 +94,10 @@ class Loading:
             raise ParseError("No permission to touch that file.")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise ParseError("Decode", f"{e}")
-        if isinstance(data, Iterable):
-            for d in data:
-                prompts.append(Prompt.model_validate(d))
-        else:
-            prompts.append(Prompt.model_validate(d))
+        prompts = prompts_list_adapter.validate_python(data)
+        # if isinstance(data, list):
+        #     for d in data:
+        #         prompts.append(Prompt.model_validate(d))
+        # else:
+        #     prompts.append(Prompt.model_validate(data))
         return prompts
