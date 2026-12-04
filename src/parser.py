@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/04 07:15:55 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/04 08:07:18 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -73,6 +73,8 @@ class Loading:
             raise ParseError(f"The function file '{path}' do not exist sorry.")
         except PermissionError:
             raise ParseError(f"No permission to touch that file '{path}'.")
+        except OSError as e:
+            raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
@@ -82,8 +84,6 @@ class Loading:
                 loc = err['loc']
                 msg = err['msg']
             raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
-        except OSError as e:
-            raise ParseError("OS Error detected", e)
             # raise ParseError(f"Cannot validate '{path}'", f"{e.errors()}")
         # if isinstance(data, list):
         #     for d in data:
@@ -105,6 +105,8 @@ class Loading:
             raise ParseError(f"The prompt file '{path}' do not exist sorry.")
         except PermissionError:
             raise ParseError(f"No permission to touch that file '{path}'.")
+        except OSError as e:
+            raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
@@ -115,8 +117,6 @@ class Loading:
                 msg = err['msg']
             raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
             # raise ParseError(f"Cannot validate '{path}'")
-        except OSError as e:
-            raise ParseError("OS Error detected", e)
         # if isinstance(data, list):
         #     for d in data:
         #         prompts.append(Prompt.model_validate(d))
