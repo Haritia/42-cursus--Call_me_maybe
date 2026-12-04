@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 16:00:57 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/04 07:15:55 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,8 +16,10 @@
 
 
 import json
+from json import JSONDecodeError
 from rich.theme import Theme
 from rich.console import Console
+from rich.markup import escape
 from pydantic import TypeAdapter, ValidationError
 from dataclasses import dataclass
 from . import Function_def, Prompt
@@ -43,7 +45,9 @@ class ParseError(Exception):
 
     def __post_init__(self) -> None:
         """Parse error output format."""
+        self.message = escape(self.message)
         if self.details:
+            self.details = escape(self.details)
             self.ferror = (
                 f"[error]Oops error[/]: [message]{self.message}[/]"
                 f"\n\n[details]=> {self.details}[/]"
@@ -69,12 +73,18 @@ class Loading:
             raise ParseError(f"The function file '{path}' do not exist sorry.")
         except PermissionError:
             raise ParseError(f"No permission to touch that file '{path}'.")
-        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
-            raise ParseError(f"Cannot validate '{path}'", f"{e.errors()}")
+            loc = ()
+            msg = ''
+            for err in e.errors():
+                loc = err['loc']
+                msg = err['msg']
+            raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
         except OSError as e:
             raise ParseError("OS Error detected", e)
+            # raise ParseError(f"Cannot validate '{path}'", f"{e.errors()}")
         # if isinstance(data, list):
         #     for d in data:
         #         funcs.append(Function_def.model_validate(d))
@@ -95,10 +105,16 @@ class Loading:
             raise ParseError(f"The prompt file '{path}' do not exist sorry.")
         except PermissionError:
             raise ParseError(f"No permission to touch that file '{path}'.")
-        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        except (UnicodeDecodeError, JSONDecodeError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
-        except ValidationError:
-            raise ParseError(f"Cannot validate '{path}'")
+        except ValidationError as e:
+            loc = ()
+            msg = ''
+            for err in e.errors():
+                loc = err['loc']
+                msg = err['msg']
+            raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
+            # raise ParseError(f"Cannot validate '{path}'")
         except OSError as e:
             raise ParseError("OS Error detected", e)
         # if isinstance(data, list):

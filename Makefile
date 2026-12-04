@@ -15,6 +15,8 @@ LLM = llm_sdk
 
 ARGS = $(filter-out run,$(MAKECMDGOALS))
 
+ARG = $(filter-out test,$(MAKECMDGOALS))
+
 install:
 	uv sync
 
@@ -36,5 +38,8 @@ clean:
 	find . | grep "__pycache__" | xargs -I {} rm -rf {}
 	find . -name ".mypy_cache" -type d | xargs rm -rf
 	rm -rf $(VENV)
+
+test:
+	$(UV) Tester/parser_tester.py $(ARG)
 
 .PHONY: install run debug lint lint-strict clean
