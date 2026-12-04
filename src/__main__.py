@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 15:45:17 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/04 08:14:19 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,6 +21,7 @@ from pydantic import ValidationError
 import json
 import sys
 from pathlib import Path
+from llm_sdk import Small_LLM_Model
 
 
 custom_theme = Theme(
