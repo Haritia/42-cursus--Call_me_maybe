@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 10:51:02 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/05 01:44:42 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,9 +17,10 @@
 
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
+# from . import ParseError
 
 
-Types = Literal["string", "number", "boolean", "list", "dict", "None"]
+Types = Literal["string", "number", "boolean", "list", "dict"]
 
 
 class Arguments(BaseModel):
@@ -31,11 +32,20 @@ class Arguments(BaseModel):
 
     def model_post_init(self, __context):
         """Type casting value if exist."""
+        # try:
         match self.type:
             case "string" if self.value is not None:
                 self.value = str(self.value)
             case "number" if self.value is not None:
                 self.value = float(self.value)
+            case "boolean" if self.value is not None:
+                self.value = bool(self.value)
+            case "list" if self.value is not None:
+                self.value = list(self.value)
+            case "dict" if self.value is not None:
+                self.value = dict(self.value)
+        # except TypeError as e:
+        #     raise ParseError("TypeError cought:", f"{e}")
 
 
 class Function_def(BaseModel):
