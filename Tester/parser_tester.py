@@ -124,6 +124,11 @@ G_MIX = "Combinaisons"
 G_ARGS = "Options en ligne de commande"
 G_OUT = "Fichier de sortie (option --with-output)"
 
+SINGLE_BAD = (
+    "Si tu acceptes un objet seul, c'est l'OBJET qu'il faut valider et "
+    "décrire dans le message (quel champ, quel problème). Attention à "
+    "`list[X] | X` : pydantic renvoie les erreurs des DEUX branches."
+)
 NOT_LIST = (
     "Après json.load, le résultat peut être n'importe quoi (None, "
     "nombre, texte, dict). Vérifie que c'est bien une liste AVANT de "
@@ -181,9 +186,15 @@ def build_cases() -> list[Case]:
              functions='[{"name": "x",}]', culprit=f_ok),
         Case("F05", G_FUNC, "JSON coupé en plein milieu", "error",
              functions=VALID_FUNCTIONS[:60], culprit=f_ok),
-        Case("F06", G_FUNC, "Un objet {} au lieu d'une liste", "error",
-             functions=json.dumps(GOOD_FUNCTION), culprit=f_ok,
-             hint=NOT_LIST),
+        Case("F06", G_FUNC, "Un seul objet valide (sans liste) : accepté",
+             "ok", functions=json.dumps(GOOD_FUNCTION),
+             note="Choix de conception : une racine {…} valide est "
+                  "acceptée comme une liste d'un élément."),
+        Case("F33", G_FUNC, "Un seul objet invalide ({\"name\": 5})",
+             "error", functions='{"name": 5}', culprit=f_ok,
+             hint=SINGLE_BAD),
+        Case("F34", G_FUNC, "Un objet vide {}", "error",
+             functions="{}", culprit=f_ok, hint=SINGLE_BAD),
         Case("F07", G_FUNC, "`null` au lieu d'une liste", "error",
              functions="null", culprit=f_ok, hint=NOT_LIST),
         Case("F08", G_FUNC, "Un nombre `5` au lieu d'une liste", "error",
@@ -276,8 +287,21 @@ def build_cases() -> list[Case]:
              prompts="", culprit=p_ok),
         Case("P04", G_PROMPT, "JSON avec virgule en trop", "error",
              prompts='[{"prompt": "x",}]', culprit=p_ok),
-        Case("P05", G_PROMPT, "Un objet {} au lieu d'une liste", "error",
-             prompts='{"prompt": "x"}', culprit=p_ok, hint=NOT_LIST),
+        Case("P05", G_PROMPT, "Un seul objet valide (sans liste) : accepté",
+             "ok", prompts='{"prompt": "x"}',
+             note="Choix de conception : une racine {…} valide est "
+                  "acceptée comme une liste d'un élément."),
+        Case("P21", G_PROMPT, "Un seul objet invalide ({\"prompt\": 42})",
+             "error", prompts='{"prompt": 42}', culprit=p_ok,
+             hint=SINGLE_BAD),
+        Case("P22", G_PROMPT, "Un objet vide {}", "error",
+             prompts="{}", culprit=p_ok, hint=SINGLE_BAD),
+        Case("P23", G_PROMPT, "Prompts hyper-imbriqués (100 000 niveaux)",
+             "error", prompts="[" * 100_000 + "]" * 100_000,
+             culprit=p_ok,
+             hint="Même piège que F30, mais dans loads_prompt : "
+                  "les deux fonctions doivent attraper RecursionError "
+                  "(idéal : un seul code partagé)."),
         Case("P06", G_PROMPT, "`null` au lieu d'une liste", "error",
              prompts="null", culprit=p_ok, hint=NOT_LIST),
         Case("P07", G_PROMPT, "`prompt` est un nombre (42)", "error",

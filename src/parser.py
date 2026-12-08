@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/08 16:01:26 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/08 18:30:56 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -63,7 +63,7 @@ class Loading:
     @staticmethod
     def loads_functions(path) -> list[Function_def]:
         """Load the function definition and assign an object."""
-        funcs_list_adapter = TypeAdapter(list[Function_def])
+        funcs_list_adapter = TypeAdapter(list[Function_def] | Function_def)
         funcs: list[Function_def] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -96,7 +96,7 @@ class Loading:
     @staticmethod
     def loads_prompt(path) -> list[Prompt]:
         """Load the prompt configuration file needed."""
-        prompts_list_adapter = TypeAdapter(list[Prompt])
+        prompts_list_adapter = TypeAdapter(list[Prompt] | Prompt)
         prompts: list[Prompt] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
