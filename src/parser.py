@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/04 08:07:18 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/08 16:01:26 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -90,6 +90,7 @@ class Loading:
         #         funcs.append(Function_def.model_validate(d))
         # else:
         #     funcs.append(Function_def.model_validate(data))
+        
         return funcs
 
     @staticmethod
