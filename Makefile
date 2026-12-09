@@ -41,6 +41,9 @@ debug:
 clean:
 	find . -name "__pycache__" -type d | xargs rm -rf
 	find . -name ".mypy_cache" -type d | xargs rm -rf
+	find . -name ".cache" -type d | xargs rm -rf
+	find . -name "huggingface" -type d | xargs rm -rf
+
 
 fclean: clean
 	rm -rf $(VENV)
