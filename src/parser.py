@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/08 18:30:56 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/09 05:58:17 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -101,6 +101,8 @@ class Loading:
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
+            if isinstance(data, dict):
+                data = [data]
             prompts = prompts_list_adapter.validate_python(data)
         except FileNotFoundError:
             raise ParseError(f"The prompt file '{path}' do not exist sorry.")
@@ -108,7 +110,7 @@ class Loading:
             raise ParseError(f"No permission to touch that file '{path}'.")
         except OSError as e:
             raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
-        except (UnicodeDecodeError, JSONDecodeError) as e:
+        except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
             loc = ()
