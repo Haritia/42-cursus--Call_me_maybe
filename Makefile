@@ -8,6 +8,10 @@ FLAGS = --warn-return-any\
 
 VENV = .venv
 
+export UV_PROJECT_ENVIRONMENT=$(VENV)
+export UV_CACHE_DIR=./.cache
+export HF_HOME=./huggingface
+
 LLM = llm_sdk
 
 %:
@@ -24,19 +28,21 @@ run:
 	$(UV) python -m src $(ARGS)
 
 lint:
-	$(UV) flake8 --docstring google  --exclude=$(LLM),$(VENV) .
+	$(UV) flake8 --docstring google --exclude=$(LLM),$(VENV) .
 	$(UV) mypy --exclude=$(LLM) --exclude=$(VENV) $(FLAGS) .
 
 lint-strict:
-	$(UV) flake8 --docstring google  --exclude=$(LLM),$(VENV) .
+	$(UV) flake8 --docstring google --exclude=$(LLM),$(VENV) .
 	$(UV) mypy --strict --exclude=$(LLM) --exclude=$(VENV) .
 
 debug:
 	$(UV) python -m pdp src $(ARGS)
 
 clean:
-	find . | grep "__pycache__" | xargs -I {} rm -rf {}
+	find . -name "__pycache__" -type d | xargs rm -rf
 	find . -name ".mypy_cache" -type d | xargs rm -rf
+
+fclean: clean
 	rm -rf $(VENV)
 
 test:

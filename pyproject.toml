@@ -5,9 +5,12 @@ description = "Call me maybe project by haranivo"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "huggingface-hub>=2.4.0",
     "numpy>=2.5.5",
     "pydantic>=2.14.3",
     "rich>=15.0.0",
+    "torch>=2.15.0",
+    "transformers>=5.24.0",
 ]
 
 [dependency-groups]
@@ -22,4 +25,4 @@ dev = [
 members = ["llm_sdk"]
 
 [tool.uv.sources]
-shared-lib = { workspace = true }
+llm_sdk = { workspace = true }
