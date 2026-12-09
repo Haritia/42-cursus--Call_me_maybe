@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/28 07:42:53 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/02 10:51:41 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/09 18:27:33 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@
 
 from .model import Prompt, Function_def, Arguments
 from .parser import Loading, ParseError
+from .__main__ import build_call
 
 
 __all__ = [
@@ -25,5 +26,5 @@ __all__ = [
     "Arguments",
     "Loading",
     "ParseError",
-    "Types"
+    "build_call"
 ]

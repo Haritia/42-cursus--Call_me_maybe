@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/09 13:15:14 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/09 18:03:32 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -20,6 +20,7 @@ from . import Loading, ParseError
 from pydantic import ValidationError
 import json
 import sys
+from typing import Any
 from pathlib import Path
 # from llm_sdk import Small_LLM_Model
 from .constant import BANNER, BYE
@@ -56,6 +57,35 @@ def parse_arg():
     return args
 
 
+def build_call(show: bool = False) -> tuple[Any, Any]:
+    """Return a tuple of Function_Definition and Prompt."""
+    try:
+        args = parse_arg()
+        path_prompt = Path(args.input)
+        path_func = Path(args.functions_definition)
+        path_output = Path(args.output)
+
+        prompts = Loading.loads_prompt(path_prompt)
+        funcs = Loading.loads_functions(path_func)
+    except ValidationError as e:
+        raise ParseError("During Validation", f"{e.errors()}")
+    except OSError as e:
+        raise ParseError("OS error detected", e)
+    else:
+        if show:
+            console.print(prompts)
+            console.print(funcs)
+        try:
+            path_output.parent.mkdir(parents=True, exist_ok=True)
+            with open(path_output, 'w') as f:
+                json.dump(funcs, f, default=vars, indent=2)
+        except PermissionError:
+            console.print(f"Can't write in '{path_output}'. Permission denied")
+        except OSError as e:
+            raise ParseError("OS error detected", e)
+    return (prompts, funcs)
+
+
 def main() -> None:
     """Orchestrate the main execution of the project.
 
@@ -70,29 +100,30 @@ def main() -> None:
     )
     console.print(bloc)
 
-    try:
-        args = parse_arg()
-        path_prompt = Path(args.input)
-        path_func = Path(args.functions_definition)
-        path_output = Path(args.output)
+    # try:
+    #     args = parse_arg()
+    #     path_prompt = Path(args.input)
+    #     path_func = Path(args.functions_definition)
+    #     path_output = Path(args.output)
 
-        prompts = Loading.loads_prompt(path_prompt)
-        funcs = Loading.loads_functions(path_func)
-    except ValidationError as e:
-        raise ParseError("During Validation", f"{e.errors()}")
-    except OSError as e:
-        raise ParseError("OS error detected", e)
-    else:
-        console.print(prompts)
-        console.print(funcs)
-        try:
-            path_output.parent.mkdir(parents=True, exist_ok=True)
-            with open(path_output, 'w') as f:
-                json.dump(funcs, f, default=vars, indent=2)
-        except PermissionError:
-            console.print(f"Can't write in '{path_output}'. Permission denied")
-        except OSError as e:
-            raise ParseError("OS error detected", e)
+    #     prompts = Loading.loads_prompt(path_prompt)
+    #     funcs = Loading.loads_functions(path_func)
+    # except ValidationError as e:
+    #     raise ParseError("During Validation", f"{e.errors()}")
+    # except OSError as e:
+    #     raise ParseError("OS error detected", e)
+    # else:
+    #     console.print(prompts)
+    #     console.print(funcs)
+    #     try:
+    #         path_output.parent.mkdir(parents=True, exist_ok=True)
+    #         with open(path_output, 'w') as f:
+    #             json.dump(funcs, f, default=vars, indent=2)
+    #     except PermissionError:
+    #         console.print(f"Can't write in '{path_output}'. Permission denied")
+    #     except OSError as e:
+    #         raise ParseError("OS error detected", e)
+    _ = build_call()
 
 
 if __name__ == "__main__":

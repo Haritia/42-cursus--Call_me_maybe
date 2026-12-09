@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "huggingface-hub>=2.4.0",
+    "llm-sdk",
     "numpy>=2.5.5",
     "pydantic>=2.14.3",
     "rich>=15.0.0",
@@ -25,4 +26,4 @@ dev = [
 members = ["llm_sdk"]
 
 [tool.uv.sources]
-llm_sdk = { workspace = true }
+llm-sdk = { workspace = true }
