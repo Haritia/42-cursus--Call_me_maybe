@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/09 08:43:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/09 19:03:11 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/15 14:38:23 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,7 +22,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src import build_call  # type: ignore
+from src.main import build_call  # type: ignore
 
 prompt = "The color of the sky is"
 
@@ -81,3 +81,4 @@ while True:
 print("=>", fn_name.strip().strip('"'))
 
 print(funcs)
+

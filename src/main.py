@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+# ########################################################################### #
+#   shebang: 1                                                                #
+#                                                          :::      ::::::::  #
+#   main.py                                              :+:      :+:    :+:  #
+#                                                      +:+ +:+         +:+    #
+#   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
+#                                                  +#+#+#+#+#+   +#+          #
+#   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
+#   Updated: 2026/12/15 14:21:42 by haranivo           ###   ########.fr      #
+#                                                                             #
+# ########################################################################### #
+
+
+
+import argparse
+from rich.console import Console, Group
+from rich.theme import Theme
+from rich.panel import Panel
+from . import Loading, ParseError
+from pydantic import ValidationError
+import json
+import sys
+from typing import Any
+from pathlib import Path
+# from llm_sdk import Small_LLM_Model
+from .constant import BANNER, BYE
+
+custom_theme = Theme(
+    {
+        'banner': 'bold italic medium_orchid',
+        'bye': 'bold cyan'
+    }
+)
+console = Console(theme=custom_theme)
+
+
+def parse_arg():
+    """Parser for differents flags and assign default file to use."""
+    parser = argparse.ArgumentParser(
+        description="A LLM function giver"
+    )
+    parser.add_argument('--functions_definition',
+                        type=str,
+                        default='data/input/functions_definition.json',
+                        help=("function_definition_file, where to get the"
+                              "reference functions."))
+    parser.add_argument('--input',
+                        type=str,
+                        default="data/input/function_calling_tests.json",
+                        help=("input_file, where to get the input."
+                              "configuration to use."))
+    parser.add_argument('--output',
+                        type=str,
+                        default="data/output/function_calls.json",
+                        help="output_file, where to write the output.")
+    args = parser.parse_args()
+    return args
+
+
+def build_call(show: bool = False) -> tuple[Any, Any]:
+    """Return a tuple of Function_Definition and Prompt."""
+    try:
+        args = parse_arg()
+        path_prompt = Path(args.input)
+        path_func = Path(args.functions_definition)
+        path_output = Path(args.output)
+
+        prompts = Loading.loads_prompt(path_prompt)
+        funcs = Loading.loads_functions(path_func)
+    except ValidationError as e:
+        raise ParseError("During Validation", f"{e.errors()}")
+    except OSError as e:
+        raise ParseError("OS error detected", e)
+    else:
+        if show:
+            console.print(prompts)
+            console.print(funcs)
+        try:
+            path_output.parent.mkdir(parents=True, exist_ok=True)
+            with open(path_output, 'w') as f:
+                json.dump(funcs, f, default=vars, indent=2)
+        except PermissionError:
+            console.print(f"Can't write in '{path_output}'. Permission denied")
+        except OSError as e:
+            raise ParseError("OS error detected", e)
+    return (prompts, funcs)
+
+
+def main() -> None:
+    """Orchestrate the main execution of the project.
+
+    Initialize the configuration, parse command-line arguments, and run the
+    core simulation workflow.
+    """
+    bloc = Group(
+        Panel(BANNER,
+              expand=False,
+              border_style="purple",
+              padding=(1, 2))
+    )
+    console.print(bloc)
+
+    # try:
+    #     args = parse_arg()
+    #     path_prompt = Path(args.input)
+    #     path_func = Path(args.functions_definition)
+    #     path_output = Path(args.output)
+
+    #     prompts = Loading.loads_prompt(path_prompt)
+    #     funcs = Loading.loads_functions(path_func)
+    # except ValidationError as e:
+    #     raise ParseError("During Validation", f"{e.errors()}")
+    # except OSError as e:
+    #     raise ParseError("OS error detected", e)
+    # else:
+    #     console.print(prompts)
+    #     console.print(funcs)
+    #     try:
+    #         path_output.parent.mkdir(parents=True, exist_ok=True)
+    #         with open(path_output, 'w') as f:
+    #             json.dump(funcs, f, default=vars, indent=2)
+    #     except PermissionError:
+    #         console.print(f"Can't write in '{path_output}'. Permission denied")
+    #     except OSError as e:
+    #         raise ParseError("OS error detected", e)
+    _ = build_call()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        bloc = Group(
+                Panel(BYE,
+                      expand=False,
+                      border_style="cyan",
+                      subtitle="☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆",
+                      subtitle_align="center",
+                      padding=(1, 2))
+        )
+        console.print(bloc)
+    except ParseError as e:
+        console.print(e.ferror)
+        sys.exit(1)
