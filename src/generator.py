@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/16 21:49:02 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/17 01:25:47 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,6 +16,7 @@
 from llm_sdk import Small_LLM_Model
 from pathlib import Path
 import sys
+import time
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -23,7 +24,9 @@ if str(ROOT_DIR) not in sys.path:
 from src import build_call  # type: ignore
 
 
-def generate(prompts: str, funcs_def: str) -> None:
+durations = []
+
+def generate(prompts: str, funcs_def: str) -> tuple[str, int, float]:
     """Generate the llm answer based on the prompt"""
     model = Small_LLM_Model()
 
@@ -37,6 +40,7 @@ def generate(prompts: str, funcs_def: str) -> None:
 
     fn_name = ''
     while True:
+        debut = time.perf_counter()
         tokenized = model.encode(prompt_fn_name)
 
         ids = []
@@ -53,16 +57,23 @@ def generate(prompts: str, funcs_def: str) -> None:
         fn_name += decode
         prompt_fn_name += decode
 
+        durations.append(time.perf_counter() - debut)
         if '.' in decode:
             break
-    print(fn_name.strip().rstrip('.'))
-
+    total_time = sum(durations)
+    minutes, seconds = divmod(total_time, 60)
+    minutes = int(minutes)
+    seconds = round(seconds, 2)
+    fn_name = fn_name.strip().rstrip('.')
+    return (fn_name, minutes, seconds)
 
 if __name__ == "__main__":
     prompts, funcs = build_call()
 
     all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
     for prompt in prompts:
-        print(f'Prompt: {prompt.prompt}\nAnswer', end='')
-        generate(prompt.prompt, all_funcs_str)
+        print(f'Prompt: {prompt.prompt}')
+        name, minutes, seconds = generate(prompt.prompt, all_funcs_str)
+        print(f"Answer: {name}")
+        print(f"Total: {minutes}min {seconds}s")
     # generate("Reverse the string 'hello'", all_funcs_str)
