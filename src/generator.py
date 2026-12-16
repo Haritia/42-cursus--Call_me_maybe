@@ -7,24 +7,32 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/15 17:40:17 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/16 21:49:02 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Generate the llm answer depending the prompt."""
 
 from llm_sdk import Small_LLM_Model
-from src.main import build_call  # type: ignore
+from pathlib import Path
+import sys
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from src import build_call  # type: ignore
 
 
 def generate(prompts: str, funcs_def: str) -> None:
     """Generate the llm answer based on the prompt"""
     model = Small_LLM_Model()
 
-    prompt_fn_name = f"""Here's a list functions the only you can use:
-    {funcs_def}.
+    prompt_fn_name = f"""Here's a list functions the only you can use with its
+    description: {funcs_def}.
     Get the name of the appropriate function corresponding to the following
     requests {prompts}.
+    If you don't find the answer just write:
+    'No appropriate function find'.
     The fuction name corresponding is: """
 
     fn_name = ''
@@ -45,15 +53,16 @@ def generate(prompts: str, funcs_def: str) -> None:
         fn_name += decode
         prompt_fn_name += decode
 
-        if decode == '.':
+        if '.' in decode:
             break
-    print(fn_name)
+    print(fn_name.strip().rstrip('.'))
 
 
 if __name__ == "__main__":
     prompts, funcs = build_call()
 
-    all_prompts_str = "\n".join(p.prompt for p in prompts)
     all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
-
-    generate(all_prompts_str, all_prompts_str)
+    for prompt in prompts:
+        print(f'Prompt: {prompt.prompt}\nAnswer', end='')
+        generate(prompt.prompt, all_funcs_str)
+    # generate("Reverse the string 'hello'", all_funcs_str)

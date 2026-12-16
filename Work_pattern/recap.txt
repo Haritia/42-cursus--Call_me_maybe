@@ -51,3 +51,15 @@ Tâches concrètes, dans l’ordre
 4. Brancher la validation pydantic derrière.
 5. Écrire la sortie (validation du résultat avant écriture).
 6. Brancher argparse dans __main__.py.
+
+
+
+REMARQUES:
+
+- if prompt is an empty string, raise an error in model
+
+- constraint idea:
+  - avadika ho ID ilay listes funcyions defimition = func_token
+  - Si la probabilite (argmax) du prompt correspend a une partie du func_token, ampiakarina ny probabilite any, izany hoe, plus de chance ho marina (+∞) inversement ampidinina (-∞) ecarter de la solution
+
+- actually it doesn't have the answer for fn_reverse_string.

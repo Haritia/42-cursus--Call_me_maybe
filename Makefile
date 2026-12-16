@@ -27,6 +27,9 @@ install:
 run:
 	$(UV) python -m src $(ARGS)
 
+run-gen:
+	$(UV) python src/generator.py
+
 lint:
 	$(UV) flake8 --docstring google --exclude=$(LLM),$(VENV) .
 	$(UV) mypy --exclude=$(LLM) --exclude=$(VENV) $(FLAGS) .
@@ -49,6 +52,7 @@ fclean: clean
 	rm -rf $(VENV)
 
 test:
-	$(UV) Tester/parser_tester.py $(ARG)
+# 	$(UV) Tester/parser_tester.py $(ARG)
+	$(UV) Work_pattern/llm_understanding/$(ARG)
 
 .PHONY: install run debug lint lint-strict clean
