@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/09 05:58:17 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/17 12:27:40 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,6 +15,7 @@
 """Parsing JSON formated values, and limit as necessary."""
 
 
+import sys
 import json
 from json import JSONDecodeError
 from rich.theme import Theme
@@ -77,6 +78,9 @@ class Loading:
             raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
+        except ValueError as e:
+            print(e)
+            sys.exit(1)
         except ValidationError as e:
             loc = ()
             msg = ''
@@ -112,6 +116,10 @@ class Loading:
             raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
+        except ValueError as e:
+            print("VERIFY HEREE PLEASE")
+            print(e)
+            sys.exit(1)
         except ValidationError as e:
             loc = ()
             msg = ''

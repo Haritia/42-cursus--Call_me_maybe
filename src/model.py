@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/08 16:32:07 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/17 12:21:34 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -67,13 +67,26 @@ class Function_def(BaseModel):
 
     model_config = ConfigDict(extra='forbid', strict=True)
     name: str
-    description: str
+    description: str | None
     parameters: dict[str, Arguments]
     returns: Arguments | None
 
+    @model_validator(mode='after')
+    def validate(self) -> 'Function_def':
+        """Reject in case of empty value."""
+        if self.name.strip() == '':
+            raise ValueError("'name' cannot be an empty string")
+        return self
 
 class Prompt(BaseModel):
     """Prompt model."""
 
     model_config = ConfigDict(extra='forbid', strict=True)
     prompt: str
+
+    @model_validator(mode='after')
+    def validate(self) -> 'Prompt':
+        """Reject in case of empty value."""
+        if self.prompt.strip() == '':
+            raise ValueError("'prompt' cannot be an empty string.")
+        return self

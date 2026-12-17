@@ -4,7 +4,7 @@ from llm_sdk import Small_LLM_Model
 
 def tokenized():
     model = Small_LLM_Model()
-    human_language = "hello my name is "
+    human_language = "Hello you"
     durations = []
     
     while True:
@@ -15,7 +15,7 @@ def tokenized():
             ids.append(int(e))
 
         logits = model.get_logits_from_input_ids(ids)
-        best = max(range(len(logits)), key=lambda i: logits)
+        best = max(range(len(logits)), key=lambda i: logits[i])
         try:
             decode = model.decode([int(best)])
         except Exception:

@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/17 01:25:47 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/17 08:13:18 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -68,12 +68,21 @@ def generate(prompts: str, funcs_def: str) -> tuple[str, int, float]:
     return (fn_name, minutes, seconds)
 
 if __name__ == "__main__":
-    prompts, funcs = build_call()
+    try:
+        prompts, funcs = build_call()
 
-    all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
-    for prompt in prompts:
-        print(f'Prompt: {prompt.prompt}')
-        name, minutes, seconds = generate(prompt.prompt, all_funcs_str)
-        print(f"Answer: {name}")
-        print(f"Total: {minutes}min {seconds}s")
-    # generate("Reverse the string 'hello'", all_funcs_str)
+        all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
+        answers = []
+        for prompt in prompts:
+            name, minutes, seconds = generate(prompt.prompt, all_funcs_str)
+            answers.append((name, minutes, seconds))
+
+        print("\033c")
+        for answer in answers:
+            name, minutes, seconds = answer
+            print(f"Answer: {name}")
+            print(f"Total: {minutes}min {seconds}s")
+        # generate("Reverse the string 'hello'", all_funcs_str)
+    except KeyboardInterrupt:
+        print("Do not interrupt please")
+        sys.exit(1)
