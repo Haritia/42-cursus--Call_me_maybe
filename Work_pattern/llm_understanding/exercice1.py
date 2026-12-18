@@ -4,7 +4,7 @@ from llm_sdk import Small_LLM_Model
 
 def tokenized():
     model = Small_LLM_Model()
-    human_language = "Hello you"
+    human_language = "fn_add_number"
     durations = []
     
     while True:
@@ -34,11 +34,10 @@ def tokenized():
     minutes, seconds = divmod(total_time, 60)
     print(f"Exo 1.1:\nLes tokens: {encode}")
     print("Exo 1.2: Les logits")
-    for i in range(20):
-        try:
-            print(f"{logits[i]}: {model.decode(int(logits[i]))}")
-        except Exception:
-            print(f"{logits[i]}: (null)")
+    print(f"Taille des logits: {len(logits)}")
+    top5 = sorted(range(len(logits)), key=lambda i: logits[i], reverse=True)[:5]
+    for i in top5:
+        print(f"id {i}: {logits[i]:.2f} -> {model.decode([i])!r}")
     print("Exo 1.3: Resultat de la boucle")
     print(f"Answer: {answer}\n")
     print(f"Total duration: {int(minutes)}min {seconds:.2f}s")
