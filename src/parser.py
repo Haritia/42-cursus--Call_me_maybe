@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/17 12:27:40 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/19 00:56:18 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -78,9 +78,6 @@ class Loading:
             raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
-        except ValueError as e:
-            print(e)
-            sys.exit(1)
         except ValidationError as e:
             loc = ()
             msg = ''
@@ -94,7 +91,7 @@ class Loading:
         #         funcs.append(Function_def.model_validate(d))
         # else:
         #     funcs.append(Function_def.model_validate(data))
-        
+
         return funcs
 
     @staticmethod
@@ -116,10 +113,6 @@ class Loading:
             raise ParseError(f"OS Error detected. Problem: '{path}'", f"{e}")
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
-        except ValueError as e:
-            print("VERIFY HEREE PLEASE")
-            print(e)
-            sys.exit(1)
         except ValidationError as e:
             loc = ()
             msg = ''

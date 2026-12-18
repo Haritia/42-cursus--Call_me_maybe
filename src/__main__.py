@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/15 18:32:37 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/19 00:59:11 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -85,14 +85,14 @@ def build_call(show: bool = False) -> tuple[Any, Any]:
         if show:
             console.print(prompts)
             console.print(funcs)
-        try:
-            path_output.parent.mkdir(parents=True, exist_ok=True)
-            with open(path_output, 'w') as f:
-                json.dump(funcs, f, default=vars, indent=2)
-        except PermissionError:
-            console.print(f"Can't write in '{path_output}'. Permission denied")
-        except OSError as e:
-            raise ParseError("OS error detected", e)
+        # try:
+        #     path_output.parent.mkdir(parents=True, exist_ok=True)
+        #     with open(path_output, 'w') as f:
+        #         json.dump(funcs, f, default=vars, indent=2)
+        # except PermissionError:
+        #     console.print(f"Can't write in '{path_output}'. Permission denied")
+        # except OSError as e:
+        #     raise ParseError("OS error detected", e)
     return (prompts, funcs)
 
 
@@ -107,7 +107,7 @@ def generate(prompts: str, funcs_def: str) -> None:
     {funcs_def}.
     Get the name of the appropriate function corresponding to the following
     requests {prompts}.
-    The fuction name corresponding is: """
+    The fuction name corresponding is: \""""
 
     fn_name = ''
 
@@ -129,7 +129,7 @@ def generate(prompts: str, funcs_def: str) -> None:
         fn_name += decode
         prompt_fn_name += decode
 
-        print(fn_name)
+        print(model.encode(fn_name))
         if '.' in decode:
             break
         # i -= 1

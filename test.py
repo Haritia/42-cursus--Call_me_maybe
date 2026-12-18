@@ -88,3 +88,17 @@ def verifier_syntaxe_json(chemin_fichier: str) -> bool:
 
 verifier_syntaxe_json("data/output/function_calls.json")
 
+print("===============================================================")
+
+import textwrap
+
+def get_message():
+    # Use a backslash (\) after the opening quotes to avoid a leading blank line
+    msg = """\Here's a list functions the only you can use with its
+        description: {funcs_def}.
+        Get the name of the appropriate function corresponding to the following
+        requests {prompts}.
+        The fuction name corresponding is: """
+    return textwrap.dedent(msg)
+
+print(get_message())

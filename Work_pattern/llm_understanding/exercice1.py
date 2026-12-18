@@ -4,18 +4,18 @@ from llm_sdk import Small_LLM_Model
 
 def tokenized():
     model = Small_LLM_Model()
-    human_language = "fn_add_number"
+    human_language = "is: fn_add"
     durations = []
-    
-    while True:
+
+    encode = model.encode(human_language)
+    ids = [int(e) for e in encode[0]]
+
+    for _ in range(30):
         debut = time.perf_counter()
-        encode = model.encode(human_language)
-        ids = []
-        for e in encode[0]:
-            ids.append(int(e))
 
         logits = model.get_logits_from_input_ids(ids)
         best = max(range(len(logits)), key=lambda i: logits[i])
+        ids.append(best)
         try:
             decode = model.decode([int(best)])
         except Exception:
@@ -24,10 +24,9 @@ def tokenized():
         durations.append(duration)
 
         human_language += decode
-        if decode in '.!?':
-            answer = human_language
+        if decode in (".", "!", "?"):
             break
-    
+
     answer = human_language
     total_time = sum(durations)
     print(durations)
@@ -42,7 +41,6 @@ def tokenized():
     print(f"Answer: {answer}\n")
     print(f"Total duration: {int(minutes)}min {seconds:.2f}s")
 
-    
 
 if __name__ == "__main__":
     print("=== Exercice 1 ===\n")

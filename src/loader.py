@@ -2,12 +2,12 @@
 # ########################################################################### #
 #   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
-#   main.py                                              :+:      :+:    :+:  #
+#   loader.py                                            :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/15 14:21:42 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/19 00:30:16 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -86,7 +86,7 @@ def build_call(show: bool = False) -> tuple[Any, Any]:
             raise ParseError("OS error detected", e)
     return (prompts, funcs)
 
-
+# =============================================================================
 def main() -> None:
     """Orchestrate the main execution of the project.
 
