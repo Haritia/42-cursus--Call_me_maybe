@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/19 00:59:11 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/19 09:04:26 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -141,6 +141,6 @@ if __name__ == "__main__":
 
     all_prompts_str = "\n".join(p.prompt for p in prompts)
     all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
-    prompt = "Greet shrek"
+    prompt = "What is the sum of me and you?"
 
     generate(prompt, all_funcs_str)
