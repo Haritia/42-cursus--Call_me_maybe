@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/20 22:05:46 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/21 14:19:53 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -129,6 +129,14 @@ class Generator:
   3. renvoyer float(out)
             """
         text += '", "parameters": {'
+        """pour chaque (nom, arg) de fn.parameters :
+       a. si ce n'est pas le premier : texte += ', '
+       b. texte += '"nom": '
+       c. selon arg.type :
+            number  → gen_number(texte)
+            string  → gen_string(texte + '"')   # piège : le guillemet ouvrant
+            boolean → choose_fn_name avec "true" et "false"
+       d. ranger la valeur, puis texte += json.dumps(valeur)"""
         for param, arg in fn.parameters.items():
             if text[-1] != '{':
                 text += ', '
