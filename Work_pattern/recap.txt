@@ -62,4 +62,4 @@ REMARQUES:
   - avadika ho ID ilay listes funcyions defimition = func_token
   - Si la probabilite (argmax) du prompt correspend a une partie du func_token, ampiakarina ny probabilite any, izany hoe, plus de chance ho marina (+∞) inversement ampidinina (-∞) ecarter de la solution
 
-- actually it doesn't have the answer for fn_reverse_string.
+- actually it doesn't have wer for fn_reverse_string.

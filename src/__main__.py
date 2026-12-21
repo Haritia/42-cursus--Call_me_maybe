@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/20 16:09:09 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/21 16:05:01 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -52,15 +52,14 @@ def main() -> None:
     all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
     answers = []
     for prompt in prompts:
-        answers.appen(gen.generate(prompt.prompt, all_funcs_str))
+        answers.append(gen.generate(prompt.prompt, all_funcs_str))
     # prompt = "What is the sum of 2 and 4?"
     # name, minutes, seconds = generate(prompt, all_funcs_str)
 
     print("\033c")
     for answer in answers:
-        name, minutes, seconds = answer
+        name = answer
         print(f"Answer: {name}")
-        print(f"Total: {minutes}min {seconds}s")
 
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
@@ -86,9 +85,11 @@ if __name__ == "__main__":
         console.print(e.ferror)
     except KeyboardInterrupt:
         bloc = Group(
-               Panel(BYE,
-                     expand=False,
-                     border_style="cyan",
-                     padding=(1, 2))
-        )
+            Panel(BYE,
+                  expand=False,
+                  border_style="cyan",
+                  subtitle="☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆",
+                  subtitle_align="center",
+                  padding=(1, 2))
+                )
         console.print(bloc)

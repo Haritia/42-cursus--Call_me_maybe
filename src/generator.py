@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/21 14:19:53 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/21 16:20:10 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from llm_sdk import Small_LLM_Model
 from .model import Function_def
 from typing import Any
+
 
 @dataclass
 class Generator:
@@ -81,7 +82,7 @@ class Generator:
             if valid and not others:
                 return valid[0]
             allowed = {funcs_def[nm][len(generated)] for nm in others}
-            
+
             if valid:
                 allowed.add(self.quote_id)
 
@@ -114,11 +115,22 @@ class Generator:
 
     def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
         """Fill the parameters."""
-        def gen_number(value: str) -> float:
+        def is_valid_number(nbr: str) -> bool:
+            """Validate the float number."""
+            try:
+                float(nbr)
+                return True
+            except ValueError:
+                return False
+
+        def gen_number(value: str) -> str:
             """Geerate a number for the parameters."""
             out = ""
             for _ in range(30):
-                ok = c for c in value if (out + c)
+                out = [c for c in value if is_valid_number(out + c)]
+                if isinstance(out, float):
+                    out += "}"
+            return out
             """METHODE gen_number(texte) -> float
   1. out = ""
   2. boucle (30 tours maximum) :
@@ -150,7 +162,7 @@ class Generator:
                     text += f'{str(arg.value).lower()}'
         text += '}'
 
-    def generate(self, prompts: str, funcs_def: str) -> tuple[str, int, float]:
+    def generate(self, prompts: str, funcs_def: str) -> str:
         """Generate the llm answer based on the prompt."""
         prompt_fn_name = f"""Here's a list functions the only you can use with
 its description: {funcs_def}.
@@ -163,25 +175,17 @@ The fuction name corresponding is: \""""
 
         fn_name = ''
         while True:
-            debut = time.perf_counter()
-
             logits = self.model.get_logits_from_input_ids(ids)
             best = max(range(len(logits)), key=lambda i: logits[i])
             ids.append(best)
-
             try:
                 decode = self.model.decode([int(best)])
             except Exception:
                 decode = "(null)"
-            DURATIONS.append(time.perf_counter() - debut)
 
-            fn_name += decode
-            if '.' in decode:
+            fn_name += decode.strip()
+            if decode.strip() in ('.', '"', '!'):
                 break
 
-        total_time = sum(DURATIONS)
-        minutes, seconds = divmod(total_time, 60)
-        minutes = int(minutes)
-        seconds = round(seconds, 2)
-        fn_name = fn_name.strip().rstrip('.')
-        return (fn_name, minutes, seconds)
+        fn_name = fn_name.strip().rstrip('."!')
+        return fn_name

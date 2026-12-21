@@ -102,3 +102,17 @@ def get_message():
     return textwrap.dedent(msg)
 
 print(get_message())
+
+print("="*42)
+def est_nombre_valide(chaine: str) -> bool:
+    try:
+        float(chaine)
+        return True
+    except ValueError:
+        return False
+
+# Tests
+print(est_nombre_valide("+42.5"))   # True
+print(est_nombre_valide("-42."))    # True (considéré comme -42.0)
+print(est_nombre_valide("-42.4.2")) # False
+

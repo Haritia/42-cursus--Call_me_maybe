@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/20 15:30:52 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/21 15:32:14 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -19,7 +19,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, model_validator
 
 
-Types = Literal["string", "number", "boolean"]
+Types = Literal["string", "number", "boolean", "integer"]
 
 
 class Arguments(BaseModel):
@@ -46,6 +46,10 @@ class Arguments(BaseModel):
                         if isinstance(self.value, bool):
                             raise ValueError("Boolean is not a valid number")
                         self.value = float(self.value)
+                    case "integer":
+                        if isinstance(self.value, bool):
+                            raise ValueError("Boolean is not a valid number")
+                        self.value = int(self.value)
                     case "boolean":
                         if isinstance(self.value, str):
                             if self.value.lower() in ('true', '1'):
