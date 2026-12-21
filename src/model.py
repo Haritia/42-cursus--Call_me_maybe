@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/17 12:21:34 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/20 15:30:52 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -72,7 +72,7 @@ class Function_def(BaseModel):
     returns: Arguments | None
 
     @model_validator(mode='after')
-    def validate(self) -> 'Function_def':
+    def check_not_empty(self) -> 'Function_def':
         """Reject in case of empty value."""
         if self.name.strip() == '':
             raise ValueError("'name' cannot be an empty string")

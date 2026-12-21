@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/19 00:51:48 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/20 22:05:46 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,25 +15,20 @@
 
 from dataclasses import dataclass
 from llm_sdk import Small_LLM_Model
-from pathlib import Path
-import sys
-import time
-import math
+from .model import Function_def
+from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-from src import build_call  # type: ignore
-
-
-DURATIONS = []
 @dataclass
 class Generator:
     """Generate the appropriate answer."""
 
     model: Small_LLM_Model
-    functions: str
+    functions: list[Function_def]
 
+    def __post_init__(self) -> None:
+        """Initialize the Generator needs."""
+        self.funcs_path = self.tokenize_name([f.name for f in self.functions])
+        self.quote_id = self.to_ids('"')[0]
 
     def tokenize_name(self, names: list[str]) -> dict[str, list[int]]:
         """Tokenize a name and return a dictionary mapping it to its tokens.
@@ -52,20 +47,20 @@ class Generator:
 
         return tk_names
 
-
     def masker_logits(self, logits: list[float], allowed_ids: set[int]) -> int:
         """Verify if the logits predicted is allowed."""
         best_id = None
-        best_score = -math.inf
+        # best_score = -math.inf
 
         if not allowed_ids:
             raise Exception("There is no referenced functions definitions.")
 
-        for token_id in allowed_ids:
-            score = logits[token_id]
-            if score > best_score:
-                best_score = score
-                best_id = token_id
+        # for token_id in allowed_ids:
+        #     score = logits[token_id]
+        #     if score > best_score:
+        #         best_score = score
+        #         best_id = token_id
+        best_id = max(allowed_ids, key=lambda i: logits[i])
 
         return best_id
 
@@ -86,9 +81,9 @@ class Generator:
             if valid and not others:
                 return valid[0]
             allowed = {funcs_def[nm][len(generated)] for nm in others}
-            end = self.model.encode('"')
+            
             if valid:
-                allowed.add(end)
+                allowed.add(self.quote_id)
 
             if len(allowed) == 1:
                 token = next(iter(allowed))
@@ -97,22 +92,55 @@ class Generator:
                     prompt_ids + generated)
                 token = self.masker_logits(logits, allowed)
 
-            if token == end:
+            if token == self.quote_id:
                 return valid[0]
 
             generated.append(token)
+
+    def to_ids(self, text: str) -> list[int]:
+        """Convert a text to ids."""
+        return [int(t) for t in self.model.encode(text)[0]]
 
     def pick_function(self, prompt_text: str) -> tuple[str, list[int]]:
         """Pick the function."""
         prompt = f"According to the user request {prompt_text}," \
                  "Get the function with its parameters."
 
-        ids = self.model.encode(prompt)
-        funcs_def = self.tokenize_name(self.functions)
-        fn_name = self.choose_fn_name(ids, funcs_def)
-        ids += funcs_def[fn_name]
+        ids = self.to_ids(prompt)
+        fn_name = self.choose_fn_name(ids, self.funcs_path)
+        ids += self.funcs_path[fn_name]
 
         return (fn_name, ids)
+
+    def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
+        """Fill the parameters."""
+        def gen_number(value: str) -> float:
+            """Geerate a number for the parameters."""
+            out = ""
+            for _ in range(30):
+                ok = c for c in value if (out + c)
+            """METHODE gen_number(texte) -> float
+  1. out = ""
+  2. boucle (30 tours maximum) :
+       a. autorisés = chaque caractère c si (out + c) est un DÉBUT valide
+       b. si out est COMPLET : autoriser aussi ',' '}' et '}}'
+       c. choisir le meilleur avec masker_logits
+       d. si c'est un jeton de fin : stop ; sinon out += c
+  3. renvoyer float(out)
+            """
+        text += '", "parameters": {'
+        for param, arg in fn.parameters.items():
+            if text[-1] != '{':
+                text += ', '
+            text += f'"{param}": '
+            match arg.type:
+                case "number":
+                    text += f'{arg.value}'
+                case "string":
+                    text += f'"{arg.value}"'
+                case "boolean":
+                    text += f'{str(arg.value).lower()}'
+        text += '}'
 
     def generate(self, prompts: str, funcs_def: str) -> tuple[str, int, float]:
         """Generate the llm answer based on the prompt."""
@@ -149,26 +177,3 @@ The fuction name corresponding is: \""""
         seconds = round(seconds, 2)
         fn_name = fn_name.strip().rstrip('.')
         return (fn_name, minutes, seconds)
-
-
-if __name__ == "__main__":
-    try:
-        prompts, funcs = build_call()
-
-        all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
-        answers = []
-        for prompt in prompts:
-            name, minutes, seconds = Generator().generate(prompt.prompt, all_funcs_str)
-            answers.append((name, minutes, seconds))
-        # prompt = "What is the sum of 2 and 4?"
-        # name, minutes, seconds = generate(prompt, all_funcs_str)
-
-        print("\033c")
-        for answer in answers:
-            name, minutes, seconds = answer
-            print(f"Answer: {name}")
-            print(f"Total: {minutes}min {seconds}s")
-
-    except KeyboardInterrupt:
-        print("Do not interrupt please")
-        sys.exit(1)

@@ -7,32 +7,31 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/19 00:30:16 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/20 16:08:11 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 
 
 import argparse
-from rich.console import Console, Group
-from rich.theme import Theme
-from rich.panel import Panel
 from . import Loading, ParseError
 from pydantic import ValidationError
-import json
 import sys
 from typing import Any
 from pathlib import Path
-# from llm_sdk import Small_LLM_Model
 from .constant import BANNER, BYE
+# from rich.console import Console, Group
+# from rich.theme import Theme
+# import json
+# from llm_sdk import Small_LLM_Model
 
-custom_theme = Theme(
-    {
-        'banner': 'bold italic medium_orchid',
-        'bye': 'bold cyan'
-    }
-)
-console = Console(theme=custom_theme)
+# custom_theme = Theme(
+#     {
+#         'banner': 'bold italic medium_orchid',
+#         'bye': 'bold cyan'
+#     }
+# )
+# console = Console(theme=custom_theme)
 
 
 def parse_arg():
@@ -71,20 +70,13 @@ def build_call(show: bool = False) -> tuple[Any, Any]:
     except ValidationError as e:
         raise ParseError("During Validation", f"{e.errors()}")
     except OSError as e:
-        raise ParseError("OS error detected", e)
+        raise ParseError("OS error detected", str(e))
     else:
         if show:
             console.print(prompts)
             console.print(funcs)
-        try:
-            path_output.parent.mkdir(parents=True, exist_ok=True)
-            with open(path_output, 'w') as f:
-                json.dump(funcs, f, default=vars, indent=2)
-        except PermissionError:
-            console.print(f"Can't write in '{path_output}'. Permission denied")
-        except OSError as e:
-            raise ParseError("OS error detected", e)
-    return (prompts, funcs)
+
+    return (prompts, funcs, path_output)
 
 # =============================================================================
 def main() -> None:
