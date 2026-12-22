@@ -7,19 +7,21 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/21 16:20:10 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 12:10:05 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Generate the llm answer depending the prompt."""
 
-from dataclasses import dataclass
+
+from pydantic.dataclasses import dataclass
+from pydantic import ConfigDict
 from llm_sdk import Small_LLM_Model
 from .model import Function_def
 from typing import Any
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True)) # arbitrary_types_allowed=True allows the use of non-pydantic types in the dataclass
 class Generator:
     """Generate the appropriate answer."""
 
@@ -29,7 +31,7 @@ class Generator:
     def __post_init__(self) -> None:
         """Initialize the Generator needs."""
         self.funcs_path = self.tokenize_name([f.name for f in self.functions])
-        self.quote_id = self.to_ids('"')[0]
+        self.end_ids = {self.to_ids('"')[0], self.to_ids('",')[0]}
 
     def tokenize_name(self, names: list[str]) -> dict[str, list[int]]:
         """Tokenize a name and return a dictionary mapping it to its tokens.
@@ -43,18 +45,18 @@ class Generator:
         """
         tk_names = {}
         for name in names:
-            tk_name = [int(t) for t in self.model.encode(name)[0]]
+            tk_name = self.to_ids(name)
             tk_names[name] = tk_name
 
         return tk_names
 
     def masker_logits(self, logits: list[float], allowed_ids: set[int]) -> int:
         """Verify if the logits predicted is allowed."""
-        best_id = None
+        # best_id = None
         # best_score = -math.inf
 
         if not allowed_ids:
-            raise Exception("There is no referenced functions definitions.")
+            raise ValueError("No token allowed at this step.")
 
         # for token_id in allowed_ids:
         #     score = logits[token_id]
@@ -68,7 +70,8 @@ class Generator:
     def choose_fn_name(self, prompt_ids: list[int],
                        funcs_def: dict[str, list[int]]) -> str:
         """Choose a function name."""
-        generated = []
+        generated: list[int] = []
+        allowed = set()
 
         while True:
             candidates = [nms for nms, ids in funcs_def.items()
@@ -81,10 +84,10 @@ class Generator:
                       if candidate not in valid]
             if valid and not others:
                 return valid[0]
-            allowed = {funcs_def[nm][len(generated)] for nm in others}
+            allowed |= self.end_ids
 
             if valid:
-                allowed.add(self.quote_id)
+                allowed.add(self.end_ids)
 
             if len(allowed) == 1:
                 token = next(iter(allowed))
@@ -93,7 +96,7 @@ class Generator:
                     prompt_ids + generated)
                 token = self.masker_logits(logits, allowed)
 
-            if token == self.quote_id:
+            if token in self.end_ids:
                 return valid[0]
 
             generated.append(token)
@@ -102,16 +105,24 @@ class Generator:
         """Convert a text to ids."""
         return [int(t) for t in self.model.encode(text)[0]]
 
-    def pick_function(self, prompt_text: str) -> tuple[str, list[int]]:
+    def pick_function(self, prompt_text: str,
+                      funcs_def: 'Fuctions_def'
+                      ) -> tuple['Function_def', str]:
         """Pick the function."""
-        prompt = f"According to the user request {prompt_text}," \
-                 "Get the function with its parameters."
+        funcs_list = ("\n".join(f"{fn.name}: {fn.description}"
+                                for fn in funcs_def))
+        prompt_finder = "You are a function picker. You have a list of the " \
+            f"available functions with their description here: {funcs_list}" \
+            f"According to the user request :{prompt_text}," \
+            "you have to pick the most appropriate function that matches" \
+            ' the user request. Answer in JSON: {"name": "'
 
-        ids = self.to_ids(prompt)
+        ids = self.to_ids(prompt_finder)
         fn_name = self.choose_fn_name(ids, self.funcs_path)
         ids += self.funcs_path[fn_name]
+        fn = [nm for nm in funcs_def if nm.name == fn_name]
 
-        return (fn_name, ids)
+        return (fn, fn_name)
 
     def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
         """Fill the parameters."""
@@ -141,14 +152,7 @@ class Generator:
   3. renvoyer float(out)
             """
         text += '", "parameters": {'
-        """pour chaque (nom, arg) de fn.parameters :
-       a. si ce n'est pas le premier : texte += ', '
-       b. texte += '"nom": '
-       c. selon arg.type :
-            number  → gen_number(texte)
-            string  → gen_string(texte + '"')   # piège : le guillemet ouvrant
-            boolean → choose_fn_name avec "true" et "false"
-       d. ranger la valeur, puis texte += json.dumps(valeur)"""
+
         for param, arg in fn.parameters.items():
             if text[-1] != '{':
                 text += ', '
@@ -162,30 +166,30 @@ class Generator:
                     text += f'{str(arg.value).lower()}'
         text += '}'
 
-    def generate(self, prompts: str, funcs_def: str) -> str:
-        """Generate the llm answer based on the prompt."""
-        prompt_fn_name = f"""Here's a list functions the only you can use with
-its description: {funcs_def}.
-Get the name of the appropriate function corresponding to the following
-requests {prompts}.
-The fuction name corresponding is: \""""
+#     def generate(self, prompts: str, funcs_def: str) -> str:
+#         """Generate the llm answer based on the prompt."""
+#         prompt_fn_name = f"""Here's a list functions the only you can use with
+# its description: {funcs_def}.
+# Get the name of the appropriate function corresponding to the following
+# requests {prompts}.
+# The fuction name corresponding is: \""""
 
-        tokenized = self.model.encode(prompt_fn_name)
-        ids = [int(tk) for tk in tokenized[0]]
+#         tokenized = self.model.encode(prompt_fn_name)
+#         ids = [int(tk) for tk in tokenized[0]]
 
-        fn_name = ''
-        while True:
-            logits = self.model.get_logits_from_input_ids(ids)
-            best = max(range(len(logits)), key=lambda i: logits[i])
-            ids.append(best)
-            try:
-                decode = self.model.decode([int(best)])
-            except Exception:
-                decode = "(null)"
+#         fn_name = ''
+#         while True:
+#             logits = self.model.get_logits_from_input_ids(ids)
+#             best = max(range(len(logits)), key=lambda i: logits[i])
+#             ids.append(best)
+#             try:
+#                 decode = self.model.decode([int(best)])
+#             except Exception:
+#                 decode = "(null)"
 
-            fn_name += decode.strip()
-            if decode.strip() in ('.', '"', '!'):
-                break
+#             fn_name += decode
+#             if decode.strip() in ('.', '"', '!'):
+#                 break
 
-        fn_name = fn_name.strip().rstrip('."!')
-        return fn_name
+#         fn_name = fn_name.strip().rstrip('."!')
+#         return fn_name

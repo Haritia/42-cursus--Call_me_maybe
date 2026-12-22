@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/21 16:05:01 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 12:19:18 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,7 +29,7 @@ from rich.panel import Panel
 from llm_sdk import Small_LLM_Model
 from . import build_call, ParseError, Generator
 from typing import Any
-import json
+import json, sys
 from .constant import BANNER, BYE
 # from pathlib import Path
 # from . import Loading, ParseError
@@ -49,10 +49,14 @@ def main() -> None:
     prompts, funcs, path_output = build_call()
     model = Small_LLM_Model()
     gen = Generator(model=model, functions=funcs)
-    all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
+    # all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
     answers = []
+    results = {}
     for prompt in prompts:
-        answers.append(gen.generate(prompt.prompt, all_funcs_str))
+        fn, name = gen.pick_function(prompt.prompt, funcs)
+        answers.append(fn)
+        results += {"prompt": prompt.prompt, "name": name}
+        
     # prompt = "What is the sum of 2 and 4?"
     # name, minutes, seconds = generate(prompt, all_funcs_str)
 
@@ -64,7 +68,7 @@ def main() -> None:
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
         with open(path_output, 'w') as f:
-            json.dump(funcs, f, default=vars, indent=2)
+            json.dump(results, f, default=vars, indent=2)
     except PermissionError:
         console.print(f"Can't write in '{path_output}'. Permission denied")
     except OSError as e:
@@ -83,6 +87,7 @@ if __name__ == "__main__":
         main()
     except ParseError as e:
         console.print(e.ferror)
+        sys.exit(1)
     except KeyboardInterrupt:
         bloc = Group(
             Panel(BYE,
