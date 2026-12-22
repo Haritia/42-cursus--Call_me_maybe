@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 13:33:33 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 16:11:46 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -45,6 +45,10 @@ class Generator:
             + "\n".join(lines)
             + "\n\n"
         )
+
+        self.num_ids = {self.to_ids(c)[0]: c for c in "0123456789.-"}
+        self.num_end = {self.to_ids(c)[0] for c in (",", "}", "}}")}
+        self.bool_path = self.tokenize_name(["true", "false"])
 
     def tokenize_name(self, names: list[str]) -> dict[str, list[int]]:
         """Tokenize a name and return a dictionary mapping it to its tokens.
@@ -132,6 +136,42 @@ class Generator:
         fn = next(f for f in self.functions if f.name == fn_name)
 
         return (fn, prompt_finder + fn_name)
+    
+    def gen_number(self, nbr: str) -> float:
+        """Generate the number for the parameters."""
+        COMPLETE = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
+        PREFIX = re.compile(r"^[+-]?((0|[1-9]\d*)(\.\d*)?)?$")
+        ids = self.to_ids(nbr)
+        out = ""
+        for _ in range(30):
+            # allowed = les ids de num_ids dont le caractère c donne un DÉBUT valide quand on fait out + c
+            allowed = {id for id, c in self.num_ids.items()
+                       if PREFIX.fullmatch(out + c)}
+            if COMPLETE.fullmatch(out):
+                allowed |= self.num_end
+            if len(allowed) == 1:
+                token = next(iter(allowed))
+            else:
+                logits = self.model.get_logits_from_input_ids(ids)
+                token = self.masker_logits(logits, allowed)
+            if token in self.num_end:
+                break
+            out += self.num_ids[token]
+            ids.append(token)
+
+        return float(out)
+
+    """Le boolean (étape 5)
+
+L'idée : choisir entre true et false, c'est le même problème que choisir un nom de fonction dans une liste. Tu as déjà la méthode : choose_fn_name.
+
+À faire :
+
+Dans __post_init__, crée self.bool_path avec tokenize_name, à partir de la liste ["true", "false"].
+Dans fill_parameters, pour le type boolean :
+mot = choose_fn_name(to_ids(text), self.bool_path)
+valeur = (mot == "true")
+"""
 
     # def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
     #     """Fill the parameters."""
