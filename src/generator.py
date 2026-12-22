@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 13:23:04 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 13:33:33 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -32,6 +32,19 @@ class Generator:
         """Initialize the Generator needs."""
         self.funcs_path = self.tokenize_name([f.name for f in self.functions])
         self.end_ids = {self.to_ids('"')[0], self.to_ids('",')[0]}
+
+        lines: list[str] = []
+        for f in self.functions:
+            params = ", ".join(f"{name}: {arg.type}"
+                               for name, arg in f.parameters.items())
+            lines.append(f"- {f.name}({params}): {f.description or ''}")
+
+        self.menu = (
+            "You are a function picker. You have a list of the "
+            + "available functions with their description here:\n"
+            + "\n".join(lines)
+            + "\n\n"
+        )
 
     def tokenize_name(self, names: list[str]) -> dict[str, list[int]]:
         """Tokenize a name and return a dictionary mapping it to its tokens.
@@ -107,13 +120,12 @@ class Generator:
 
     def pick_function(self, prompt_text: str) -> tuple['Function_def', str]:
         """Pick the function."""
-        funcs_list = ("\n".join(f"{fn.name}: {fn.description}"
-                                for fn in self.functions))
-        prompt_finder = "You are a function picker. You have a list of the " \
-            f"available functions with their description here: {funcs_list}\n" \
-            f"According to the user request :{prompt_text}," \
-            "you have to pick the most appropriate function that matches" \
-            ' the user request. Answer in JSON: {"name": "'
+        prompt_finder = (
+            self.menu
+            + f"According to the user request :{prompt_text},"
+            + "you have to pick the most appropriate function that matches" 
+            + ' the user request. Answer in JSON: {"name": "'
+        )
 
         ids = self.to_ids(prompt_finder)
         fn_name = self.choose_fn_name(ids, self.funcs_path)
