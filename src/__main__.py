@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 13:20:55 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 01:09:20 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -31,7 +31,7 @@ from . import build_call, ParseError, Generator
 from typing import Any
 import json
 import sys
-from .constant import BANNER, BYE
+from .constant import BANNER, BYE, FINISH
 # from pathlib import Path
 # from . import Loading, ParseError
 # from pydantic import ValidationError
@@ -39,40 +39,40 @@ from .constant import BANNER, BYE
 
 custom_theme = Theme(
     {
-        'banner': 'bold italic medium_orchid',
-        'bye': 'bold cyan'
+        'banner': 'medium_orchid',
+        'bye': 'bold cyan',
+        'leave': 'blue_violet'
     }
 )
 console = Console(theme=custom_theme)
 
 
 def main() -> None:
+    """Run the entire project."""
     prompts, funcs, path_output = build_call()
     model = Small_LLM_Model()
     gen = Generator(model=model, functions=funcs)
-    # all_funcs_str = "\n".join(f"{fn.name}: {fn.description}" for fn in funcs)
-    # answers = []
     results: list[dict[str, Any]] = []
     for prompt in prompts:
-        fn, _ = gen.pick_function(prompt.prompt)
-        # answers.append(fn)
-        results.append({"prompt": prompt.prompt, "name": fn.name})        
-    # prompt = "What is the sum of 2 and 4?"
-    # name, minutes, seconds = generate(prompt, all_funcs_str)
-
-    print(results)
-    # for answer in answers:
-        # name = answer
-        # print(f"Answer: {name}")
+        fn, text = gen.pick_function(prompt.prompt)
+        values, _ = gen.fill_parameters(fn, text)
+        results.append({"prompt": prompt.prompt,
+                        "name": fn.name,
+                        "parameters": values})
+    console.print(results)
 
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
         with open(path_output, 'w') as f:
             json.dump(results, f, indent=2)
     except PermissionError:
-        console.print(f"Can't write in '{path_output}'. Permission denied")
+        console.print(f"Can't write in '{path_output}'. Permission denied",
+                      file=sys.stderr)
+        sys.exit(1)
     except OSError as e:
         raise ParseError("OS error detected", str(e))
+    except Exception as e:
+        raise ParseError(f"{e}")
 
 
 if __name__ == "__main__":
@@ -80,11 +80,18 @@ if __name__ == "__main__":
         banner = Group(
                  Panel(BANNER,
                        expand=False,
-                       border_style="cyan",
+                       border_style="purple",
                        padding=(1, 2))
         )
         console.print(banner)
         main()
+        finish = Group(
+                 Panel(FINISH,
+                       expand=False,
+                       border_style="purple",
+                       padding=(1, 2))
+        )
+        console.print(finish)
     except ParseError as e:
         console.print(e.ferror)
         sys.exit(1)

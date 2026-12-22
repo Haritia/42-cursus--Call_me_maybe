@@ -4,7 +4,7 @@ from llm_sdk import Small_LLM_Model
 
 def tokenized():
     model = Small_LLM_Model()
-    human_language = "is: fn_add"
+    human_language = "0123456789"
     durations = []
 
     encode = model.encode(human_language)

@@ -7,21 +7,28 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 16:11:46 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 01:05:46 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Generate the llm answer depending the prompt."""
 
 
-from pydantic.dataclasses import dataclass
+from dataclasses import dataclass
 from pydantic import ConfigDict
 from llm_sdk import Small_LLM_Model
 from .model import Function_def
 from typing import Any
+import re
+import json
+
+COMPLETE_FLOAT = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
+PREFIX_FLOAT = re.compile(r"-?((0|[1-9]\d*)(\.\d*)?)?")
+COMPLETE_INT = re.compile(r"-?(0|[1-9]\d*)")
+PREFIX_INT = re.compile(r"-?(0|[1-9]\d*)?")
 
 
-@dataclass(config=ConfigDict(arbitrary_types_allowed=True)) # arbitrary_types_allowed=True allows the use of non-pydantic types in the dataclass
+@dataclass
 class Generator:
     """Generate the appropriate answer."""
 
@@ -68,27 +75,26 @@ class Generator:
         return tk_names
 
     def masker_logits(self, logits: list[float], allowed_ids: set[int]) -> int:
-        """Verify if the logits predicted is allowed."""
-        # best_id = None
-        # best_score = -math.inf
-
+        """Return the ID with best logit."""
         if not allowed_ids:
             raise ValueError("No token allowed at this step.")
 
-        # for token_id in allowed_ids:
-        #     score = logits[token_id]
-        #     if score > best_score:
-        #         best_score = score
-        #         best_id = token_id
         best_id = max(allowed_ids, key=lambda i: logits[i])
 
         return best_id
+
+    def best_token(self, ids: list[int], allowed: set[int]) -> int:
+        """Choose the best token."""
+        if len(allowed) == 1:
+            return next(iter(allowed))
+        else:
+            logits = self.model.get_logits_from_input_ids(ids)
+            return self.masker_logits(logits, allowed)
 
     def choose_fn_name(self, prompt_ids: list[int],
                        funcs_def: dict[str, list[int]]) -> str:
         """Choose a function name."""
         generated: list[int] = []
-
 
         while True:
             candidates = [nms for nms, ids in funcs_def.items()
@@ -106,12 +112,7 @@ class Generator:
             if valid:
                 allowed |= self.end_ids
 
-            if len(allowed) == 1:
-                token = next(iter(allowed))
-            else:
-                logits = self.model.get_logits_from_input_ids(
-                    prompt_ids + generated)
-                token = self.masker_logits(logits, allowed)
+            token = self.best_token(prompt_ids + generated, allowed)
 
             if token in self.end_ids:
                 return valid[0]
@@ -126,8 +127,8 @@ class Generator:
         """Pick the function."""
         prompt_finder = (
             self.menu
-            + f"According to the user request :{prompt_text},"
-            + "you have to pick the most appropriate function that matches" 
+            + f"According to the user request: {prompt_text}, "
+            + "you have to pick the most appropriate function that matches"
             + ' the user request. Answer in JSON: {"name": "'
         )
 
@@ -136,101 +137,65 @@ class Generator:
         fn = next(f for f in self.functions if f.name == fn_name)
 
         return (fn, prompt_finder + fn_name)
-    
-    def gen_number(self, nbr: str) -> float:
+
+    def gen_number(self, text: str, integer: bool = False) -> str:
         """Generate the number for the parameters."""
-        COMPLETE = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
-        PREFIX = re.compile(r"^[+-]?((0|[1-9]\d*)(\.\d*)?)?$")
-        ids = self.to_ids(nbr)
+        ids = self.to_ids(text)
         out = ""
+        if integer:
+            prefix = PREFIX_INT
+            complete = COMPLETE_INT
+        else:
+            prefix = PREFIX_FLOAT
+            complete = COMPLETE_FLOAT
         for _ in range(30):
-            # allowed = les ids de num_ids dont le caractère c donne un DÉBUT valide quand on fait out + c
-            allowed = {id for id, c in self.num_ids.items()
-                       if PREFIX.fullmatch(out + c)}
-            if COMPLETE.fullmatch(out):
+            allowed = {tk_id for tk_id, c in self.num_ids.items()
+                       if prefix.fullmatch(out + c)}
+            if complete.fullmatch(out):
                 allowed |= self.num_end
-            if len(allowed) == 1:
-                token = next(iter(allowed))
-            else:
-                logits = self.model.get_logits_from_input_ids(ids)
-                token = self.masker_logits(logits, allowed)
+            token = self.best_token(ids, allowed)
             if token in self.num_end:
                 break
             out += self.num_ids[token]
             ids.append(token)
 
+        if out in ('-', ''):
+            out = '0'
+        if integer:
+            return int(out)
         return float(out)
 
-    """Le boolean (étape 5)
+    def gen_string(self, text: str) -> str:
+        """Generate string value."""
+        text = text
+        return str('...')
 
-L'idée : choisir entre true et false, c'est le même problème que choisir un nom de fonction dans une liste. Tu as déjà la méthode : choose_fn_name.
+    def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
+        """Fill the parameters."""
+        text += '", "parameters": {'
+        values: dict[str, Any] = {}
 
-À faire :
+        for param, arg in fn.parameters.items():
+            if text[-1] != '{':
+                text += ', '
+            text += f'"{param}": '
+            match arg.type:
+                case "number":
+                    value = self.gen_number(text)
+                    values[param] = value
+                    text += json.dumps(value)
+                case "integer":
+                    value = self.gen_number(text, integer=True)
+                    values[param] = value
+                    text += json.dumps(value)
+                case "string":
+                    value = self.gen_string(text)
+                    values[param] = values
+                    text += json.dumps(value)
+                case "boolean":
+                    val = self.choose_fn_name(self.to_ids(text),
+                                              self.bool_path)
+                    value = (val == "true")
+                    values[param] = value
 
-Dans __post_init__, crée self.bool_path avec tokenize_name, à partir de la liste ["true", "false"].
-Dans fill_parameters, pour le type boolean :
-mot = choose_fn_name(to_ids(text), self.bool_path)
-valeur = (mot == "true")
-"""
-
-    # def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
-    #     """Fill the parameters."""
-    #     def is_valid_number(nbr: str) -> bool:
-    #         """Validate the float number."""
-    #         try:
-    #             float(nbr)
-    #             return True
-    #         except ValueError:
-    #             return False
-
-    #     def gen_number(value: str) -> str:
-    #         """Geerate a number for the parameters."""
-    #         out = ""
-    #         for _ in range(30):
-    #             out = [c for c in value if is_valid_number(out + c)]
-    #             if isinstance(out, float):
-    #                 out += "}"
-    #         return out
-
-        # text += '", "parameters": {'
-
-        # for param, arg in fn.parameters.items():
-        #     if text[-1] != '{':
-        #         text += ', '
-        #     text += f'"{param}": '
-        #     match arg.type:
-        #         case "number":
-        #             text += f'{arg.value}'
-        #         case "string":
-        #             text += f'"{arg.value}"'
-        #         case "boolean":
-        #             text += f'{str(arg.value).lower()}'
-        # text += '}'
-
-#     def generate(self, prompts: str, funcs_def: str) -> str:
-#         """Generate the llm answer based on the prompt."""
-#         prompt_fn_name = f"""Here's a list functions the only you can use with
-# its description: {funcs_def}.
-# Get the name of the appropriate function corresponding to the following
-# requests {prompts}.
-# The fuction name corresponding is: \""""
-
-#         tokenized = self.model.encode(prompt_fn_name)
-#         ids = [int(tk) for tk in tokenized[0]]
-
-#         fn_name = ''
-#         while True:
-#             logits = self.model.get_logits_from_input_ids(ids)
-#             best = max(range(len(logits)), key=lambda i: logits[i])
-#             ids.append(best)
-#             try:
-#                 decode = self.model.decode([int(best)])
-#             except Exception:
-#                 decode = "(null)"
-
-#             fn_name += decode
-#             if decode.strip() in ('.', '"', '!'):
-#                 break
-
-#         fn_name = fn_name.strip().rstrip('."!')
-#         return fn_name
+        return (values, text)
