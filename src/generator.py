@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 12:10:05 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 13:15:45 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -71,7 +71,7 @@ class Generator:
                        funcs_def: dict[str, list[int]]) -> str:
         """Choose a function name."""
         generated: list[int] = []
-        allowed = set()
+
 
         while True:
             candidates = [nms for nms, ids in funcs_def.items()
@@ -84,10 +84,10 @@ class Generator:
                       if candidate not in valid]
             if valid and not others:
                 return valid[0]
-            allowed |= self.end_ids
+            allowed = {funcs_def[nm][len(generated)] for nm in others}
 
             if valid:
-                allowed.add(self.end_ids)
+                allowed |= self.end_ids
 
             if len(allowed) == 1:
                 token = next(iter(allowed))
@@ -105,43 +105,40 @@ class Generator:
         """Convert a text to ids."""
         return [int(t) for t in self.model.encode(text)[0]]
 
-    def pick_function(self, prompt_text: str,
-                      funcs_def: 'Fuctions_def'
-                      ) -> tuple['Function_def', str]:
+    def pick_function(self, prompt_text: str) -> tuple['Function_def', str]:
         """Pick the function."""
         funcs_list = ("\n".join(f"{fn.name}: {fn.description}"
-                                for fn in funcs_def))
+                                for fn in self.functions))
         prompt_finder = "You are a function picker. You have a list of the " \
-            f"available functions with their description here: {funcs_list}" \
+            f"available functions with their description here: {funcs_list}\n" \
             f"According to the user request :{prompt_text}," \
             "you have to pick the most appropriate function that matches" \
             ' the user request. Answer in JSON: {"name": "'
 
         ids = self.to_ids(prompt_finder)
         fn_name = self.choose_fn_name(ids, self.funcs_path)
-        ids += self.funcs_path[fn_name]
-        fn = [nm for nm in funcs_def if nm.name == fn_name]
+        fn = next(f for f in self.functions if f.name == fn_name)
 
-        return (fn, fn_name)
+        return (fn, prompt_finder + fn_name)
 
-    def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
-        """Fill the parameters."""
-        def is_valid_number(nbr: str) -> bool:
-            """Validate the float number."""
-            try:
-                float(nbr)
-                return True
-            except ValueError:
-                return False
+    # def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
+    #     """Fill the parameters."""
+    #     def is_valid_number(nbr: str) -> bool:
+    #         """Validate the float number."""
+    #         try:
+    #             float(nbr)
+    #             return True
+    #         except ValueError:
+    #             return False
 
-        def gen_number(value: str) -> str:
-            """Geerate a number for the parameters."""
-            out = ""
-            for _ in range(30):
-                out = [c for c in value if is_valid_number(out + c)]
-                if isinstance(out, float):
-                    out += "}"
-            return out
+    #     def gen_number(value: str) -> str:
+    #         """Geerate a number for the parameters."""
+    #         out = ""
+    #         for _ in range(30):
+    #             out = [c for c in value if is_valid_number(out + c)]
+    #             if isinstance(out, float):
+    #                 out += "}"
+    #         return out
             """METHODE gen_number(texte) -> float
   1. out = ""
   2. boucle (30 tours maximum) :
