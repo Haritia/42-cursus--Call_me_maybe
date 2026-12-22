@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/22 13:15:45 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/22 13:23:04 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -139,29 +139,21 @@ class Generator:
     #             if isinstance(out, float):
     #                 out += "}"
     #         return out
-            """METHODE gen_number(texte) -> float
-  1. out = ""
-  2. boucle (30 tours maximum) :
-       a. autorisés = chaque caractère c si (out + c) est un DÉBUT valide
-       b. si out est COMPLET : autoriser aussi ',' '}' et '}}'
-       c. choisir le meilleur avec masker_logits
-       d. si c'est un jeton de fin : stop ; sinon out += c
-  3. renvoyer float(out)
-            """
-        text += '", "parameters": {'
 
-        for param, arg in fn.parameters.items():
-            if text[-1] != '{':
-                text += ', '
-            text += f'"{param}": '
-            match arg.type:
-                case "number":
-                    text += f'{arg.value}'
-                case "string":
-                    text += f'"{arg.value}"'
-                case "boolean":
-                    text += f'{str(arg.value).lower()}'
-        text += '}'
+        # text += '", "parameters": {'
+
+        # for param, arg in fn.parameters.items():
+        #     if text[-1] != '{':
+        #         text += ', '
+        #     text += f'"{param}": '
+        #     match arg.type:
+        #         case "number":
+        #             text += f'{arg.value}'
+        #         case "string":
+        #             text += f'"{arg.value}"'
+        #         case "boolean":
+        #             text += f'{str(arg.value).lower()}'
+        # text += '}'
 
 #     def generate(self, prompts: str, funcs_def: str) -> str:
 #         """Generate the llm answer based on the prompt."""
