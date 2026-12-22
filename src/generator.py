@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 01:05:46 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 01:49:44 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -38,7 +38,10 @@ class Generator:
     def __post_init__(self) -> None:
         """Initialize the Generator needs."""
         self.funcs_path = self.tokenize_name([f.name for f in self.functions])
-        self.end_ids = {self.to_ids('"')[0], self.to_ids('",')[0]}
+        self.quote = self.to_ids('"')
+        if len(self.quote) != 1:
+            raise ValueError("The '\"' must be only one token.")
+        self.end_ids = {self.quote[0], self.to_ids('",')[0]}
 
         lines: list[str] = []
         for f in self.functions:
@@ -107,14 +110,15 @@ class Generator:
                       if candidate not in valid]
             if valid and not others:
                 return valid[0]
-            allowed = {funcs_def[nm][len(generated)] for nm in others}
+            cont = {funcs_def[nm][len(generated)] for nm in others}
+            allowed = set(cont)
 
             if valid:
                 allowed |= self.end_ids
 
             token = self.best_token(prompt_ids + generated, allowed)
 
-            if token in self.end_ids:
+            if valid and token in self.end_ids and token not in cont :
                 return valid[0]
 
             generated.append(token)
