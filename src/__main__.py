@@ -26,6 +26,7 @@ try:
     from rich.console import Console, Group
     from rich.theme import Theme
     from rich.panel import Panel
+    from rich.markup import escape
     from llm_sdk import Small_LLM_Model  # type: ignore
     from . import build_call, ParseError, Generator
     from typing import Any
@@ -87,7 +88,7 @@ def main() -> None:
                   f"\t[gen][bi] 𝓹𝓪𝓻𝓪𝓶𝓮𝓽𝓮𝓻𝓼 :[/] {res['parameters']}[/]"
                   )
         result = Group(
-                 Panel(RESULT,
+                 Panel(escape(RESULT),
                        expand=True,
                        border_style="pale_turquoise1",
                        padding=(1, 2))
