@@ -1,7 +1,8 @@
 .mypy_cache
 __pycache__
-.venv
+.venv/
 data/output
+data/output/*
 test.py
-.cache
-huggingface
+.uv_cache
+.cache/huggingface

@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 17:42:48 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 18:49:53 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -234,7 +234,7 @@ class Generator:
         for param, arg in fn.parameters.items():
             if text[-1] != '{':
                 text += ', '
-            text += f'"{param}": '
+            text += f'"{param}":'
             match arg.type:
                 case "number":
                     value = self.gen_number(text)

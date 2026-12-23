@@ -7,11 +7,11 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:16:18 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 12:43:52 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 19:19:17 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""efine global configuration constants for the project."""
+"""Define global configuration constants for the project."""
 
 BANNER = (
     "[banner] ██████╗ █████╗ ██╗     ██╗         ███╗   ███╗███████╗[/]"

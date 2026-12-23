@@ -7,13 +7,12 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 15:18:26 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 19:19:11 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 
-"""
-Run the entire project's programm.
+"""Run the entire project's programm.
 
 Coordinate input parsing, core processing algorithm, and output
 generation.
@@ -21,6 +20,7 @@ Usage:
     uv run python -m src [--functions_definition <function_definition_file>]
     [--input <input_file>] [--output <output_file>]
 """
+
 
 try:
     from rich.console import Console, Group
@@ -50,6 +50,8 @@ custom_theme = Theme(
 console = Console(theme=custom_theme)
 
 DURATIONS = []
+
+CLEAR = "\033c"
 
 
 def main() -> None:
@@ -88,6 +90,7 @@ if __name__ == "__main__":
                        border_style="purple",
                        padding=(1, 2))
         )
+        print(CLEAR)
         console.print(banner)
         debut = time.perf_counter()
         main()

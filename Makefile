@@ -9,8 +9,8 @@ FLAGS = --warn-return-any\
 VENV = .venv
 
 export UV_PROJECT_ENVIRONMENT=$(VENV)
-export UV_CACHE_DIR=./.cache
-export HF_HOME=./huggingface
+export UV_CACHE_DIR=./.uv_cache
+export HF_HOME=./.cache/huggingface
 
 LLM = llm_sdk
 
@@ -27,32 +27,25 @@ install:
 run:
 	$(UV) python -m src $(ARGS)
 
-run-gen:
-	$(UV) python src/generator.py
-
 lint:
-	$(UV) flake8 --docstring google --exclude=$(LLM),$(VENV) .
-	$(UV) mypy --exclude=$(LLM) --exclude=$(VENV) $(FLAGS) .
+	$(UV) flake8 src/ --docstring google --exclude=$(LLM),$(VENV)
+	$(UV) mypy src/ --exclude=$(LLM) --exclude=$(VENV) $(FLAGS)
 
 lint-strict:
-	$(UV) flake8 --docstring google --exclude=$(LLM),$(VENV) .
-	$(UV) mypy --strict --exclude=$(LLM) --exclude=$(VENV) .
+	$(UV) flake8 src/ --docstring google --exclude=$(LLM),$(VENV)
+	$(UV) mypy src/ --strict --exclude=$(LLM) --exclude=$(VENV)
 
 debug:
-	$(UV) python -m pdb src $(ARGS)
+	$(UV) python -m pdb -m src $(ARGS)
 
 clean:
 	find . -name "__pycache__" -type d | xargs rm -rf
 	find . -name ".mypy_cache" -type d | xargs rm -rf
+	find . -name ".uv_cache" -type d | xargs rm -rf
 	find . -name ".cache" -type d | xargs rm -rf
 	find . -name "huggingface" -type d | xargs rm -rf
 
-
 fclean: clean
 	rm -rf $(VENV)
-
-test:
-# 	$(UV) Tester/parser_tester.py $(ARG)
-	$(UV) Work_pattern/llm_understanding/$(ARG)
 
 .PHONY: install run debug lint lint-strict clean

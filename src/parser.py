@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 07:09:21 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 19:25:03 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -74,6 +74,8 @@ class Loading:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
             funcs = funcs_list_adapter.validate_python(data)
+            if not funcs:
+                raise ParseError("404: No function found. XD")
         except FileNotFoundError:
             raise ParseError(f"The function file '{path}' do not exist sorry.")
         except PermissionError:
@@ -89,12 +91,6 @@ class Loading:
                 loc = err['loc']
                 msg = err['msg']
             raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
-            # raise ParseError(f"Cannot validate '{path}'", f"{e.errors()}")
-        # if isinstance(data, list):
-        #     for d in data:
-        #         funcs.append(Function_def.model_validate(d))
-        # else:
-        #     funcs.append(Function_def.model_validate(data))
 
         return funcs
 
@@ -109,6 +105,8 @@ class Loading:
             if isinstance(data, dict):
                 data = [data]
             prompts = prompts_list_adapter.validate_python(data)
+            if not prompts:
+                raise ParseError("404: No prompt found.")
         except FileNotFoundError:
             raise ParseError(f"The prompt file '{path}' do not exist sorry.")
         except PermissionError:
@@ -124,10 +122,4 @@ class Loading:
                 loc = err['loc']
                 msg = err['msg']
             raise ParseError(f"Cannot validate '{path}'", f" {loc}\n {msg}")
-            # raise ParseError(f"Cannot validate '{path}'")
-        # if isinstance(data, list):
-        #     for d in data:
-        #         prompts.append(Prompt.model_validate(d))
-        # else:
-        #     prompts.append(Prompt.model_validate(data))
         return prompts
