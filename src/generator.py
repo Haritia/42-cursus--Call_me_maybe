@@ -7,20 +7,26 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 01:49:44 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 09:24:34 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Generate the llm answer depending the prompt."""
 
+try:
+    from dataclasses import dataclass
+    from llm_sdk import Small_LLM_Model
+    from .model import Function_def
+    from typing import Any
+    import re
+    import json
+except KeyboardInterrupt:
+    print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
+    exit(1)
+except Exception as e:
+    print(f" An error occured while importing modules: {e}")
+    exit(1)
 
-from dataclasses import dataclass
-from pydantic import ConfigDict
-from llm_sdk import Small_LLM_Model
-from .model import Function_def
-from typing import Any
-import re
-import json
 
 COMPLETE_FLOAT = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
 PREFIX_FLOAT = re.compile(r"-?((0|[1-9]\d*)(\.\d*)?)?")
@@ -110,15 +116,16 @@ class Generator:
                       if candidate not in valid]
             if valid and not others:
                 return valid[0]
-            cont = {funcs_def[nm][len(generated)] for nm in others}
-            allowed = set(cont)
-
+            tmp = {funcs_def[nm][len(generated)] for nm in others}
+            allowed = set(tmp)
             if valid:
                 allowed |= self.end_ids
 
             token = self.best_token(prompt_ids + generated, allowed)
 
-            if valid and token in self.end_ids and token not in cont :
+            if (valid and token in self.end_ids
+                    and token not in tmp):
+                print("ariarang")
                 return valid[0]
 
             generated.append(token)

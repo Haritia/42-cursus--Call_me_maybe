@@ -63,3 +63,15 @@ REMARQUES:
   - Si la probabilite (argmax) du prompt correspend a une partie du func_token, ampiakarina ny probabilite any, izany hoe, plus de chance ho marina (+∞) inversement ampidinina (-∞) ecarter de la solution
 
 - actually it doesn't have wer for fn_reverse_string.
+
+
+
+
+
+
+fn_nu"mber = [8822, 2891, 1089,   84,    1,   76,  652]
+fn_number = [8822, 2891, 5500]
+
+
+
+

@@ -7,17 +7,22 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/21 15:32:14 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 08:58:49 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 
 """Regrouping blueprints object models."""
 
-
-from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, model_validator
-
+try:
+    from typing import Any, Literal
+    from pydantic import BaseModel, ConfigDict, model_validator
+except KeyboardInterrupt:
+    print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
+    exit(1)
+except Exception as e:
+    print(f" An error occured while importing modules: {e}")
+    exit(1)
 
 Types = Literal["string", "number", "boolean", "integer"]
 

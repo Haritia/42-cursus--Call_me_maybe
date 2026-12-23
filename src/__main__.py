@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 01:09:20 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 09:52:58 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,20 +22,22 @@ Usage:
     [--input <input_file>] [--output <output_file>]
 """
 
-
-from rich.console import Console, Group
-from rich.theme import Theme
-from rich.panel import Panel
-from llm_sdk import Small_LLM_Model
-from . import build_call, ParseError, Generator
-from typing import Any
-import json
-import sys
-from .constant import BANNER, BYE, FINISH
-# from pathlib import Path
-# from . import Loading, ParseError
-# from pydantic import ValidationError
-
+try:
+    from rich.console import Console, Group
+    from rich.theme import Theme
+    from rich.panel import Panel
+    from llm_sdk import Small_LLM_Model
+    from . import build_call, ParseError, Generator
+    from typing import Any
+    import json
+    import sys
+    from .constant import BANNER, BYE, FINISH
+except KeyboardInterrupt:
+    print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
+    exit(1)
+except Exception as e:
+    print(f" An error occured while importing modules: {e}")
+    exit(1)
 
 custom_theme = Theme(
     {
@@ -46,6 +48,11 @@ custom_theme = Theme(
 )
 console = Console(theme=custom_theme)
 
+
+# def check_dependances() -> None:
+#     """Check dependances."""
+#     package = ['rich', 'llm_sdk', 'typing',
+#                'json', 'sys']
 
 def main() -> None:
     """Run the entire project."""
@@ -60,6 +67,7 @@ def main() -> None:
                         "name": fn.name,
                         "parameters": values})
     console.print(results)
+    console.print(text)
 
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
@@ -96,7 +104,7 @@ if __name__ == "__main__":
         console.print(e.ferror)
         sys.exit(1)
     except KeyboardInterrupt:
-        bloc = Group(
+        bye = Group(
             Panel(BYE,
                   expand=False,
                   border_style="cyan",
@@ -104,4 +112,4 @@ if __name__ == "__main__":
                   subtitle_align="center",
                   padding=(1, 2))
                 )
-        console.print(bloc)
+        console.print(bye)

@@ -7,24 +7,28 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/19 00:56:18 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 07:09:21 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 
 """Parsing JSON formated values, and limit as necessary."""
 
-
-import sys
-import json
-from json import JSONDecodeError
-from rich.theme import Theme
-from rich.console import Console
-from rich.markup import escape
-from pydantic import TypeAdapter, ValidationError
-from dataclasses import dataclass
-from . import Function_def, Prompt
-
+try:
+    import json
+    from json import JSONDecodeError
+    from rich.theme import Theme
+    from rich.console import Console
+    from rich.markup import escape
+    from pydantic import TypeAdapter, ValidationError
+    from dataclasses import dataclass
+    from . import Function_def, Prompt
+except KeyboardInterrupt:
+    print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
+    exit(1)
+except Exception as e:
+    print(f" An error occured while importing modules: {e}")
+    exit(1)
 
 custom_theme = Theme(
     {

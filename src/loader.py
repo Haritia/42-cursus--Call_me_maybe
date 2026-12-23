@@ -7,19 +7,25 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/20 16:08:11 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 08:58:27 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 
-
-import argparse
-from . import Loading, ParseError
-from pydantic import ValidationError
-import sys
-from typing import Any
-from pathlib import Path
-from .constant import BANNER, BYE
+try:
+    import argparse
+    from . import Loading, ParseError
+    from pydantic import ValidationError
+    import sys
+    from typing import Any
+    from pathlib import Path
+    from .constant import BANNER, BYE
+except KeyboardInterrupt:
+    print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
+    exit(1)
+except Exception as e:
+    print(f" An error occured while importing modules: {e}")
+    exit(1)
 # from rich.console import Console, Group
 # from rich.theme import Theme
 # import json
