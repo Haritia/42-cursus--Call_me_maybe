@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 19:30:08 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 20:32:23 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -59,7 +59,7 @@ class Prompt(BaseModel):
     prompt: str
 
     @model_validator(mode='after')
-    def validate(self) -> 'Prompt':
+    def is_validate(self) -> 'Prompt':
         """Reject in case of empty value."""
         if self.prompt.strip() == '':
             raise ValueError("'prompt' cannot be an empty string.")

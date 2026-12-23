@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 19:25:03 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 20:48:21 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,6 +17,7 @@
 try:
     import json
     from json import JSONDecodeError
+    from pathlib import Path
     from rich.theme import Theme
     from rich.console import Console
     from rich.markup import escape
@@ -66,9 +67,9 @@ class Loading:
     """Load the need json formated file."""
 
     @staticmethod
-    def loads_functions(path) -> list[Function_def]:
+    def loads_functions(path: Path) -> list[Function_def]:
         """Load the function definition and assign an object."""
-        funcs_list_adapter = TypeAdapter(list[Function_def] | Function_def)
+        funcs_list_adapter = TypeAdapter(list[Function_def])
         funcs: list[Function_def] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -85,8 +86,6 @@ class Loading:
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
-            loc = ()
-            msg = ''
             for err in e.errors():
                 loc = err['loc']
                 msg = err['msg']
@@ -95,9 +94,9 @@ class Loading:
         return funcs
 
     @staticmethod
-    def loads_prompt(path) -> list[Prompt]:
+    def loads_prompt(path: Path) -> list[Prompt]:
         """Load the prompt configuration file needed."""
-        prompts_list_adapter = TypeAdapter(list[Prompt] | Prompt)
+        prompts_list_adapter = TypeAdapter(list[Prompt])
         prompts: list[Prompt] = []
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -116,8 +115,6 @@ class Loading:
         except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except ValidationError as e:
-            loc = ()
-            msg = ''
             for err in e.errors():
                 loc = err['loc']
                 msg = err['msg']

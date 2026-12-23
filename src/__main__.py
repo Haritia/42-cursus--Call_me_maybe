@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 19:19:11 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 20:50:20 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -26,7 +26,7 @@ try:
     from rich.console import Console, Group
     from rich.theme import Theme
     from rich.panel import Panel
-    from llm_sdk import Small_LLM_Model
+    from llm_sdk import Small_LLM_Model  # type: ignore
     from . import build_call, ParseError, Generator
     from typing import Any
     import json
@@ -48,8 +48,6 @@ custom_theme = Theme(
     }
 )
 console = Console(theme=custom_theme)
-
-DURATIONS = []
 
 CLEAR = "\033c"
 

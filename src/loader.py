@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 19:29:55 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 20:49:44 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,7 +27,7 @@ except Exception as e:
     exit(1)
 
 
-def parse_arg():
+def parse_arg() -> argparse.Namespace:
     """Parser for differents flags and assign default file to use."""
     parser = argparse.ArgumentParser(
         description="A LLM function giver"
@@ -50,7 +50,7 @@ def parse_arg():
     return args
 
 
-def build_call(show: bool = False) -> tuple[Any, Any]:
+def build_call(show: bool = False) -> tuple[Any, ...]:
     """Return a tuple of Function_Definition and Prompt."""
     try:
         args = parse_arg()

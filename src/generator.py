@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 18:49:53 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 20:38:27 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -16,7 +16,7 @@
 try:
     from pydantic.dataclasses import dataclass
     from pydantic import ConfigDict
-    from llm_sdk import Small_LLM_Model
+    from llm_sdk import Small_LLM_Model  # type: ignore
     from .model import Function_def
     from typing import Any
     import re
@@ -226,7 +226,7 @@ class Generator:
             raw = raw[:-1]
         return str(json.loads('"' + raw + '"'))
 
-    def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
+    def fill_parameters(self, fn: 'Function_def', text: str) -> Any:
         """Fill the parameters."""
         text += '", "parameters": {'
         values: Any = {}
@@ -237,13 +237,13 @@ class Generator:
             text += f'"{param}":'
             match arg.type:
                 case "number":
-                    value = self.gen_number(text)
-                    values[param] = value
-                    text += json.dumps(value)
+                    number = self.gen_number(text)
+                    values[param] = number
+                    text += json.dumps(number)
                 case "integer":
-                    value = self.gen_number(text, integer=True)
-                    values[param] = value
-                    text += json.dumps(value)
+                    integer = self.gen_number(text, integer=True)
+                    values[param] = integer
+                    text += json.dumps(integer)
                 case "string":
                     value = self.gen_string(text + '"')
                     values[param] = value
@@ -251,9 +251,9 @@ class Generator:
                 case "boolean":
                     val = self.choose_fn_name(self.to_ids(text),
                                               self.bool_path)
-                    value = (val == "true")
-                    values[param] = value
-                    text += json.dumps(value)
+                    boolean = (val == "true")
+                    values[param] = boolean
+                    text += json.dumps(boolean)
                 case _:
                     raise ValueError("Unappropriated type.")
         return values
