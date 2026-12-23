@@ -7,14 +7,15 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 09:24:34 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 17:42:48 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Generate the llm answer depending the prompt."""
 
 try:
-    from dataclasses import dataclass
+    from pydantic.dataclasses import dataclass
+    from pydantic import ConfigDict
     from llm_sdk import Small_LLM_Model
     from .model import Function_def
     from typing import Any
@@ -34,7 +35,7 @@ COMPLETE_INT = re.compile(r"-?(0|[1-9]\d*)")
 PREFIX_INT = re.compile(r"-?(0|[1-9]\d*)?")
 
 
-@dataclass
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Generator:
     """Generate the appropriate answer."""
 
@@ -125,7 +126,6 @@ class Generator:
 
             if (valid and token in self.end_ids
                     and token not in tmp):
-                print("ariarang")
                 return valid[0]
 
             generated.append(token)
@@ -149,7 +149,7 @@ class Generator:
 
         return (fn, prompt_finder + fn_name)
 
-    def gen_number(self, text: str, integer: bool = False) -> str:
+    def gen_number(self, text: str, integer: bool = False) -> float | int:
         """Generate the number for the parameters."""
         ids = self.to_ids(text)
         out = ""
@@ -176,15 +176,60 @@ class Generator:
             return int(out)
         return float(out)
 
+    @staticmethod
+    def string_step(chars: str, escaped: bool = False
+                    ) -> tuple[str, bool, bool] | None:
+        """Verify eah peace of generated string."""
+        if not chars:
+            return None
+        string = ''
+        for c in chars:
+            if escaped:
+                if c not in '\\/nrt"':
+                    return None
+                escaped = False
+            elif c == '"':
+                return (string, escaped, True)
+            elif c == '\\':
+                escaped = True
+            elif ord(c) < 32 or c == "\ufffd":
+                return None
+            string += c
+
+        return (string, escaped, False)
+
     def gen_string(self, text: str) -> str:
         """Generate string value."""
-        text = text
-        return str('...')
+        ids = self.to_ids(text)
+        raw = ""
+        escaped = False
+        for _ in range(100):
+            logits = self.model.get_logits_from_input_ids(ids)
+            bests = sorted(range(len(logits)), key=lambda i: logits[i],
+                           reverse=True)
+            for tk in bests:
+                try:
+                    peace = self.model.decode(int(tk))
+                except Exception:
+                    peace = ""
+                string = self.string_step(peace, escaped)
+                if string is not None:
+                    break
+            else:
+                raise ValueError("No appropriated raw string available.")
+            kept, escaped, complete = string
+            raw += kept
+            if complete:
+                break
+            ids.append(int(tk))
+        if escaped:
+            raw = raw[:-1]
+        return str(json.loads('"' + raw + '"'))
 
     def fill_parameters(self, fn: 'Function_def', text: str) -> dict[str, Any]:
         """Fill the parameters."""
         text += '", "parameters": {'
-        values: dict[str, Any] = {}
+        values: Any = {}
 
         for param, arg in fn.parameters.items():
             if text[-1] != '{':
@@ -200,13 +245,15 @@ class Generator:
                     values[param] = value
                     text += json.dumps(value)
                 case "string":
-                    value = self.gen_string(text)
-                    values[param] = values
+                    value = self.gen_string(text + '"')
+                    values[param] = value
                     text += json.dumps(value)
                 case "boolean":
                     val = self.choose_fn_name(self.to_ids(text),
                                               self.bool_path)
                     value = (val == "true")
                     values[param] = value
-
-        return (values, text)
+                    text += json.dumps(value)
+                case _:
+                    raise ValueError("Unappropriated type.")
+        return values

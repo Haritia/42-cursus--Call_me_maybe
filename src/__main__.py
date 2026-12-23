@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 09:52:58 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 15:18:26 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -31,6 +31,7 @@ try:
     from typing import Any
     import json
     import sys
+    import time
     from .constant import BANNER, BYE, FINISH
 except KeyboardInterrupt:
     print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
@@ -48,11 +49,8 @@ custom_theme = Theme(
 )
 console = Console(theme=custom_theme)
 
+DURATIONS = []
 
-# def check_dependances() -> None:
-#     """Check dependances."""
-#     package = ['rich', 'llm_sdk', 'typing',
-#                'json', 'sys']
 
 def main() -> None:
     """Run the entire project."""
@@ -62,20 +60,19 @@ def main() -> None:
     results: list[dict[str, Any]] = []
     for prompt in prompts:
         fn, text = gen.pick_function(prompt.prompt)
-        values, _ = gen.fill_parameters(fn, text)
+        values = gen.fill_parameters(fn, text)
         results.append({"prompt": prompt.prompt,
                         "name": fn.name,
                         "parameters": values})
     console.print(results)
-    console.print(text)
 
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
         with open(path_output, 'w') as f:
             json.dump(results, f, indent=2)
     except PermissionError:
-        console.print(f"Can't write in '{path_output}'. Permission denied",
-                      file=sys.stderr)
+        Console(stderr=True).print(f"Can't write in '{path_output}'.",
+                                   " Permission denied")
         sys.exit(1)
     except OSError as e:
         raise ParseError("OS error detected", str(e))
@@ -92,13 +89,20 @@ if __name__ == "__main__":
                        padding=(1, 2))
         )
         console.print(banner)
+        debut = time.perf_counter()
         main()
+        duration = time.perf_counter() - debut
+        minutes, seconds = divmod(duration, 60)
         finish = Group(
                  Panel(FINISH,
                        expand=False,
                        border_style="purple",
+                       subtitle="꧁꧁𝓖𝓮𝓷𝓮𝓻𝓪𝓽𝓲𝓸𝓷 𝓬𝓸𝓶𝓹𝓵𝓮𝓽𝓮𝓭. 𝓣𝓱𝓪𝓷𝓴 𝔂𝓸𝓾꧂꧂",
+                       subtitle_align="right",
                        padding=(1, 2))
         )
+        console.print("[bold]Total running time: [/]",
+                      f"{minutes}min {seconds:.2f}s")
         console.print(finish)
     except ParseError as e:
         console.print(e.ferror)
@@ -112,4 +116,4 @@ if __name__ == "__main__":
                   subtitle_align="center",
                   padding=(1, 2))
                 )
-        console.print(bye)
+        console.print("", bye)
