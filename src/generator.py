@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 20:38:27 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 21:57:28 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -25,7 +25,8 @@ except KeyboardInterrupt:
     print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
     exit(1)
 except Exception as e:
-    print(f" An error occured while importing modules: {e}")
+    print(f"[generator.py] Import failed: {type(e).__name__}: {e}\n"
+          "Run 'uv sync', then try again.")
     exit(1)
 
 
@@ -43,11 +44,11 @@ class Generator:
     functions: list[Function_def]
 
     def __post_init__(self) -> None:
-        """Initialize the Generator needs."""
+        """Precompute the menu and the allowed token IDs."""
         self.funcs_path = self.tokenize_name([f.name for f in self.functions])
         self.quote = self.to_ids('"')
         if len(self.quote) != 1:
-            raise ValueError("The '\"' must be only one token.")
+            raise ValueError("Unsupported model: '\"' must be one token.")
         self.end_ids = {self.quote[0], self.to_ids('",')[0]}
 
         lines: list[str] = []
@@ -75,7 +76,7 @@ class Generator:
 
         Returns:
             A dictionary containing the original name and its list of tokens
-            (e.g., {"fn_add_number": [8822, 2891, 5500]}).
+            (e.g: {"fn_add_number": [8822, 2891, 5500]}).
         """
         tk_names = {}
         for name in names:
@@ -85,16 +86,34 @@ class Generator:
         return tk_names
 
     def masker_logits(self, logits: list[float], allowed_ids: set[int]) -> int:
-        """Return the ID with best logit."""
+        """Pick the allowed token with the highest logit.
+
+        Args:
+            logits: One score per token of the vocabulary.
+            allowed_ids: The token IDs permitted at this step.
+
+        Returns:
+            The best allowed token ID.
+        """
         if not allowed_ids:
-            raise ValueError("No token allowed at this step.")
+            raise ValueError("No valid token left at this step.")
 
         best_id = max(allowed_ids, key=lambda i: logits[i])
 
         return best_id
 
     def best_token(self, ids: list[int], allowed: set[int]) -> int:
-        """Choose the best token."""
+        """Choose the next token among the allowed ones.
+
+        The model is not called when only one token is possible.
+
+        Args:
+            ids: The token IDs of the text so far.
+            allowed: The token IDs permitted at this step.
+
+        Returns:
+            The chosen token ID.
+        """
         if len(allowed) == 1:
             return next(iter(allowed))
         else:
@@ -103,14 +122,24 @@ class Generator:
 
     def choose_fn_name(self, prompt_ids: list[int],
                        funcs_def: dict[str, list[int]]) -> str:
-        """Choose a function name."""
+        """Generate one name, token by token.
+
+        Also used to choose between "true" and "false".
+
+        Args:
+            prompt_ids: The token IDs of the prompt.
+            funcs_def: Each possible name with its token IDs.
+
+        Returns:
+            The chosen name.
+        """
         generated: list[int] = []
 
         while True:
             candidates = [nms for nms, ids in funcs_def.items()
                           if ids[:len(generated)] == generated]
             if not candidates:
-                raise ValueError("Cannot get the name properly.")
+                raise ValueError("Generated tokens match no known name.")
             valid = [nm for nm in candidates
                      if len(funcs_def[nm]) == len(generated)]
             others = [candidate for candidate in candidates
@@ -131,11 +160,18 @@ class Generator:
             generated.append(token)
 
     def to_ids(self, text: str) -> list[int]:
-        """Convert a text to ids."""
+        """Encode a text into token IDs."""
         return [int(t) for t in self.model.encode(text)[0]]
 
     def pick_function(self, prompt_text: str) -> tuple['Function_def', str]:
-        """Pick the function."""
+        """Ask the model which function answers the request.
+
+        Args:
+            prompt_text: The user request.
+
+        Returns:
+            The chosen function, and the prompt followed by its name.
+        """
         prompt_finder = (
             self.menu
             + f"According to the user request: {prompt_text}, "
@@ -150,7 +186,16 @@ class Generator:
         return (fn, prompt_finder + fn_name)
 
     def gen_number(self, text: str, integer: bool = False) -> float | int:
-        """Generate the number for the parameters."""
+        """Generate a number with constrained decoding.
+
+        Args:
+            text: The JSON written so far, ending before the value.
+            integer: True to forbid the decimal point.
+
+        Returns:
+            An int if integer is True, otherwise a float. An empty
+            result or a lone "-" gives 0.
+        """
         ids = self.to_ids(text)
         out = ""
         if integer:
@@ -179,7 +224,16 @@ class Generator:
     @staticmethod
     def string_step(chars: str, escaped: bool = False
                     ) -> tuple[str, bool, bool] | None:
-        """Verify eah peace of generated string."""
+        """Check one decoded token of a JSON string.
+
+        Args:
+            chars: The text of the candidate token.
+            escaped: True if the previous character was a backslash.
+
+        Returns:
+            (kept_text, escaped, is_closed), or None if the token is
+            not allowed inside a JSON string.
+        """
         if not chars:
             return None
         string = ''
@@ -199,7 +253,19 @@ class Generator:
         return (string, escaped, False)
 
     def gen_string(self, text: str) -> str:
-        """Generate string value."""
+        """Generate a string value until its closing quote.
+
+        The value is cut after 100 tokens.
+
+        Args:
+            text: The JSON written so far, ending with the opening quote.
+
+        Returns:
+            The unescaped string.
+
+        Raises:
+            ValueError: If no token is valid inside the string.
+        """
         ids = self.to_ids(text)
         raw = ""
         escaped = False
@@ -216,7 +282,7 @@ class Generator:
                 if string is not None:
                     break
             else:
-                raise ValueError("No appropriated raw string available.")
+                raise ValueError("No valid token to continue the string.")
             kept, escaped, complete = string
             raw += kept
             if complete:
@@ -227,7 +293,15 @@ class Generator:
         return str(json.loads('"' + raw + '"'))
 
     def fill_parameters(self, fn: 'Function_def', text: str) -> Any:
-        """Fill the parameters."""
+        """Generate every argument of the chosen function.
+
+        Args:
+            fn: The chosen function definition.
+            text: The prompt followed by the function name.
+
+        Returns:
+            A dictionary of parameter names and typed values.
+        """
         text += '", "parameters": {'
         values: Any = {}
 
@@ -254,6 +328,5 @@ class Generator:
                     boolean = (val == "true")
                     values[param] = boolean
                     text += json.dumps(boolean)
-                case _:
-                    raise ValueError("Unappropriated type.")
+
         return values

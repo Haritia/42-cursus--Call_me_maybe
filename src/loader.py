@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 20:49:44 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 22:01:54 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -23,12 +23,18 @@ except KeyboardInterrupt:
     print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
     exit(1)
 except Exception as e:
-    print(f" An error occured while importing modules: {e}")
+    print(f"[loader.py] Import failed: {type(e).__name__}: {e}\n"
+          "Run 'uv sync', then try again.")
     exit(1)
 
 
 def parse_arg() -> argparse.Namespace:
-    """Parser for differents flags and assign default file to use."""
+    """Parse the command-line arguments.
+
+    Returns:
+        The namespace holding functions_definition, input and output,
+        each set to its default path when the flag is not given.
+    """
     parser = argparse.ArgumentParser(
         description="A LLM function giver"
     )
@@ -44,14 +50,18 @@ def parse_arg() -> argparse.Namespace:
                               "configuration to use."))
     parser.add_argument('--output',
                         type=str,
-                        default="data/output/function_calls.json",
+                        default="data/output/function_calling_results.json",
                         help="output_file, where to write the output.")
     args = parser.parse_args()
     return args
 
 
 def build_call(show: bool = False) -> tuple[Any, ...]:
-    """Return a tuple of Function_Definition and Prompt."""
+    """Read the arguments and load both input files.
+
+    Returns:
+        A tuple (prompts, functions, output_path).
+    """
     try:
         args = parse_arg()
         path_prompt = Path(args.input)
@@ -61,8 +71,8 @@ def build_call(show: bool = False) -> tuple[Any, ...]:
         prompts = Loading.loads_prompt(path_prompt)
         funcs = Loading.loads_functions(path_func)
     except ValidationError as e:
-        raise ParseError("During Validation", f"{e.errors()}")
+        raise ParseError("Input validation failed", f"{e.errors()}")
     except OSError as e:
-        raise ParseError("OS error detected", str(e))
+        raise ParseError("Cannot access an input file", str(e))
 
     return (prompts, funcs, path_output)

@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 20:50:20 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 23:10:11 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -37,14 +37,17 @@ except KeyboardInterrupt:
     print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
     exit(1)
 except Exception as e:
-    print(f" An error occured while importing modules: {e}")
+    print(f"[__main__.py] Import failed: {type(e).__name__}: {e}\n"
+          "Run 'uv sync', then try again.")
     exit(1)
 
 custom_theme = Theme(
     {
         'banner': 'medium_orchid',
         'bye': 'bold cyan',
-        'leave': 'blue_violet'
+        'leave': 'blue_violet',
+        'gen': 'pale_turquoise1',
+        'bi': 'bold italic light_steel_blue'
     }
 )
 console = Console(theme=custom_theme)
@@ -53,29 +56,50 @@ CLEAR = "\033c"
 
 
 def main() -> None:
-    """Run the entire project."""
+    """Run the whole programm: load, generate, then write the results.
+
+    A prompt that fails is reported and skipped, so the other results
+    are still written.
+    """
     prompts, funcs, path_output = build_call()
-    model = Small_LLM_Model()
-    gen = Generator(model=model, functions=funcs)
+    try:
+        model = Small_LLM_Model()
+        gen = Generator(model=model, functions=funcs)
+    except Exception as e:
+        raise ParseError("Cannot start the model",
+                         f"{type(e).__name__}: {e}")
     results: list[dict[str, Any]] = []
     for prompt in prompts:
-        fn, text = gen.pick_function(prompt.prompt)
-        values = gen.fill_parameters(fn, text)
+        try:
+            fn, text = gen.pick_function(prompt.prompt)
+            values = gen.fill_parameters(fn, text)
+        except Exception as e:
+            Console(stderr=True).print(
+                f"Skipped prompt {prompt.prompt!r}: "
+                f"{type(e).__name__}: {e}", markup=False)
+            continue
         results.append({"prompt": prompt.prompt,
                         "name": fn.name,
                         "parameters": values})
-    console.print(results)
+    for res in results:
+        RESULT = (f"[gen][bi]ཧᜰ꙰ꦿ➢ 𝒫𝓇ℴ𝓂𝓅𝓉:[/] {res['prompt']}[/]\n"
+                  f"\t[gen][bi] 𝓷𝓪𝓶𝓮 :[/] {res['name']}[/]\n"
+                  f"\t[gen][bi] 𝓹𝓪𝓻𝓪𝓶𝓮𝓽𝓮𝓻𝓼 :[/] {res['parameters']}[/]")
+        result = Group(
+                 Panel(RESULT,
+                       expand=True,
+                       border_style="pale_turquoise1",
+                       padding=(1, 2)))
+        console.print(result)
+        time.sleep(0.25)
 
     try:
         path_output.parent.mkdir(parents=True, exist_ok=True)
         with open(path_output, 'w') as f:
             json.dump(results, f, indent=2)
-    except PermissionError:
-        Console(stderr=True).print(f"Can't write in '{path_output}'.",
-                                   " Permission denied")
-        sys.exit(1)
     except OSError as e:
-        raise ParseError("OS error detected", str(e))
+        raise ParseError(f"Cannot write the output file '{path_output}'",
+                         f"{e.strerror}")
     except Exception as e:
         raise ParseError(f"{e}")
 
@@ -102,8 +126,10 @@ if __name__ == "__main__":
                        subtitle_align="right",
                        padding=(1, 2))
         )
+        print('~' * 34)
         console.print("[bold]Total running time: [/]",
                       f"{minutes}min {seconds:.2f}s")
+        print('~' * 34)
         console.print(finish)
     except ParseError as e:
         console.print(e.ferror)
@@ -118,3 +144,7 @@ if __name__ == "__main__":
                   padding=(1, 2))
                 )
         console.print("", bye)
+    except Exception as e:
+        Console(stderr=True).print(
+            f"Unexpected error: {type(e).__name__}: {e}", markup=False)
+        sys.exit(1)
