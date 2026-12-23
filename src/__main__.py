@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 23:10:11 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/23 23:31:51 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -84,12 +84,14 @@ def main() -> None:
     for res in results:
         RESULT = (f"[gen][bi]ཧᜰ꙰ꦿ➢ 𝒫𝓇ℴ𝓂𝓅𝓉:[/] {res['prompt']}[/]\n"
                   f"\t[gen][bi] 𝓷𝓪𝓶𝓮 :[/] {res['name']}[/]\n"
-                  f"\t[gen][bi] 𝓹𝓪𝓻𝓪𝓶𝓮𝓽𝓮𝓻𝓼 :[/] {res['parameters']}[/]")
+                  f"\t[gen][bi] 𝓹𝓪𝓻𝓪𝓶𝓮𝓽𝓮𝓻𝓼 :[/] {res['parameters']}[/]"
+                  )
         result = Group(
                  Panel(RESULT,
                        expand=True,
                        border_style="pale_turquoise1",
-                       padding=(1, 2)))
+                       padding=(1, 2))
+                       )
         console.print(result)
         time.sleep(0.25)
 
