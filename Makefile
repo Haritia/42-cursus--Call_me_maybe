@@ -28,15 +28,15 @@ run:
 	$(UV) python -m src $(ARGS)
 
 lint:
-	$(UV) flake8 src/ --docstring google --exclude=$(LLM),$(VENV)
-	$(UV) mypy src/ --exclude=$(LLM) --exclude=$(VENV) $(FLAGS)
+	$(UV) flake8 . --docstring google --exclude=$(LLM),$(VENV)
+	$(UV) mypy . --exclude=$(LLM) --exclude=$(VENV) $(FLAGS)
 
 lint-strict:
-	$(UV) flake8 src/ --docstring google --exclude=$(LLM),$(VENV)
-	$(UV) mypy src/ --strict --exclude=$(LLM) --exclude=$(VENV)
+	$(UV) flake8 . --docstring google --exclude=$(LLM),$(VENV)
+	$(UV) mypy . --strict --exclude=$(LLM) --exclude=$(VENV)
 
 debug:
-	$(UV) python -m pdb -m strict
+	$(UV) python -m pdb -m src
 
 clean:
 	find . -name "__pycache__" -type d | xargs rm -rf

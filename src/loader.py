@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 14:21:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 22:01:54 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 06:44:24 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -56,7 +56,7 @@ def parse_arg() -> argparse.Namespace:
     return args
 
 
-def build_call(show: bool = False) -> tuple[Any, ...]:
+def build_call() -> tuple[Any, ...]:
     """Read the arguments and load both input files.
 
     Returns:

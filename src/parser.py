@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/24 02:27:31 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 06:56:40 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -101,7 +101,7 @@ class Loading(BaseModel):
                              "Check the read rights of the file.")
         except OSError as e:
             raise ParseError(f"Cannot read '{path}'", f"{e.strerror}")
-        except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
+        except (UnicodeDecodeError, JSONDecodeError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except (ValidationError, RecursionError) as e:
             if isinstance(e, ValidationError):
@@ -114,7 +114,6 @@ class Loading(BaseModel):
 
     @staticmethod
     def loads_prompt(path: Path) -> list[Prompt]:
-        """Load the prompt configuration file needed."""
         """Load and validate the prompts.
 
         Args:
@@ -143,7 +142,7 @@ class Loading(BaseModel):
                              "Check the read rights of the file.")
         except OSError as e:
             raise ParseError(f"Cannot read '{path}'", f"{e.strerror}")
-        except (UnicodeDecodeError, JSONDecodeError, RecursionError) as e:
+        except (UnicodeDecodeError, JSONDecodeError) as e:
             raise ParseError(f"Format not accepted for '{path}'", f"{e}")
         except (ValidationError, RecursionError) as e:
             if isinstance(e, ValidationError):

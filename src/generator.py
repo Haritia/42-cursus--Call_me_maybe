@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/15 17:15:17 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 21:57:28 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 06:41:44 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -172,6 +172,7 @@ class Generator:
         Returns:
             The chosen function, and the prompt followed by its name.
         """
+        prompt_text = json.dumps(prompt_text, ensure_ascii=False)
         prompt_finder = (
             self.menu
             + f"According to the user request: {prompt_text}, "
@@ -239,7 +240,7 @@ class Generator:
         string = ''
         for c in chars:
             if escaped:
-                if c not in '\\/nrt"':
+                if c not in '\\nrt"':
                     return None
                 escaped = False
             elif c == '"':

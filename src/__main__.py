@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/17 08:58:40 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/24 02:51:20 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 06:46:33 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -72,7 +72,7 @@ def main() -> None:
     results: list[dict[str, Any]] = []
     for prompt in prompts:
         try:
-            if not prompt.prompt:
+            if not prompt.prompt or prompt.prompt.strip() == '':
                 raise ValueError("The prompt is empty.")
             fn, text = gen.pick_function(prompt.prompt)
             values = gen.fill_parameters(fn, text)
@@ -88,8 +88,10 @@ def main() -> None:
                         "name": fn.name,
                         "parameters": values})
     for res in results:
-        RESULT = (f"[gen][bi]ཧᜰ꙰ꦿ➢ 𝒫𝓇ℴ𝓂𝓅𝓉:[/] {res['prompt']}[/]\n"
-                  f"\t[gen][bi] 𝓷𝓪𝓶𝓮 :[/] {res['name']}[/]\n"
+        RESULT = ("[gen][bi]ཧᜰ꙰ꦿ➢ 𝒫𝓇ℴ𝓂𝓅𝓉:[/] "
+                  f"{escape(str(res['prompt']))}[/]\n"
+                  "\t[gen][bi] 𝓷𝓪𝓶𝓮 :[/] "
+                  f"{escape(str(res['name']))}[/]\n"
                   "\t[gen][bi] 𝓹𝓪𝓻𝓪𝓶𝓮𝓽𝓮𝓻𝓼 :[/] "
                   f"{escape(str(res['parameters']))}[/]"
                   )

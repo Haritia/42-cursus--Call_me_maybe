@@ -1,5 +1,7 @@
 *This project has been created as part of the 42 curriculum by **haranivo***
+
 ---
+
 # Table of contents
 1. [Description](#description)
 2. [Algorithm explanation](#algorithm-explanation)
@@ -10,7 +12,7 @@
 5. [Instructions](#instructions)
     - [Example usage](#example-usage)
 6. [Resources](#resources)
-    - [Use of AI]()
+    - [Use of AI](#use-of-ai)
 
 # Description
 
@@ -107,7 +109,7 @@ in advance. The tokens are sorted from the highest logit to the lowest, and the
 first valid one is taken. `string_step` checks a token character by character:
 
 - a control character or an incomplete character makes the token invalid;
-- after a `\`, only `\`, `/`, `n`, `r`, `t` and `"` are accepted;
+- after a `\`, only `\`, `n`, `r`, `t` and `"` are accepted;
 - a quote that is not escaped closes the string. If the token holds other
   characters after this quote, such as `",`, they are dropped.
 
