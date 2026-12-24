@@ -36,7 +36,7 @@ lint-strict:
 	$(UV) mypy src/ --strict --exclude=$(LLM) --exclude=$(VENV)
 
 debug:
-	$(UV) python -m pdb -m src $(ARGS)
+	$(UV) python -m pdb -m strict
 
 clean:
 	find . -name "__pycache__" -type d | xargs rm -rf

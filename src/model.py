@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 07:34:51 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 21:46:20 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 02:30:59 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -62,14 +62,3 @@ class Prompt(BaseModel):
 
     model_config = ConfigDict(extra='forbid', strict=True)
     prompt: str
-
-    @model_validator(mode='after')
-    def check_not_empty(self) -> 'Prompt':
-        """Reject a prompt that is empty or only spaces.
-
-        Returns:
-            The validated instance.
-        """
-        if self.prompt.strip() == '':
-            raise ValueError("'prompt' cannot be an empty string.")
-        return self

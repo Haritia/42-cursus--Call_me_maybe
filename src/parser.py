@@ -7,7 +7,7 @@
 #   By: haranivo <haranivo@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/19 23:41:01 by haranivo            #+#    #+#            #
-#   Updated: 2026/12/23 21:43:10 by haranivo           ###   ########.fr      #
+#   Updated: 2026/12/24 02:27:31 by haranivo           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,7 +22,7 @@ try:
     from rich.console import Console
     from rich.markup import escape
     from pydantic import BaseModel, TypeAdapter, ValidationError
-    from dataclasses import dataclass
+    from pydantic.dataclasses import dataclass
     from . import Function_def, Prompt
 except KeyboardInterrupt:
     print("☆꧁༒𝓨𝓸𝓾'𝓿𝓮 𝓳𝓾𝓼𝓽 𝓺𝓾𝓲𝓽 𝓽𝓱𝓮 𝓹𝓻𝓸𝓰𝓻𝓪𝓶𝓶, 𝓼𝓸 𝓼𝓪𝓭༒꧂☆")
